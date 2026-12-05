@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { useEventListener, useIntervalFn, useWindowSize } from '@vueuse/core'
+import { computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import BrandHeader from '@/components/BrandHeader.vue'
+import DemoConsole from '@/components/DemoConsole.vue'
+import IdleDialog from '@/components/IdleDialog.vue'
+import { useCartStore } from '@/stores/cart'
+import { usePaymentStore } from '@/stores/payment'
+import { useSessionStore } from '@/stores/session'
+import { useTerminalStore } from '@/stores/terminal'
+import { feedback, feedbackState } from '@/ui/feedback'
+import TToastHost from '@/ui/TToastHost.vue'
+
+const DESIGN_WIDTH = 1080
+const DESIGN_HEIGHT = 1920
+
+const router = useRouter()
+const terminal = useTerminalStore()
+const session = useSessionStore()
+const cart = useCartStore()
+const payment = usePaymentStore()
+
+const { width, height } = useWindowSize()
+
+const scale = computed(() => Math.min(width.value / DESIGN_WIDTH, height.value / DESIGN_HEIGHT))
+const stageStyle = computed(() => ({
+  width: `${DESIGN_WIDTH}px`,
+  height: `${DESIGN_HEIGHT}px`,
+  transform: `scale(${scale.value})`,
+}))
+
+// 任意触控都算“有操作”，全站只在这里计时
+useEventListener(window, 'pointerdown', () => terminal.touch(), { passive: true })
+useEventListener(window, 'keydown', () => terminal.touch())
+useEventListener(window, 'wheel', () => terminal.touch(), { passive: true })
+
+useIntervalFn(() => terminal.tick(), 1000)
+
+watch(
+  () => terminal.expired,
+  (expired) => {
+    if (!expired)
+      return
+    session.reset()
+    cart.clear()
+    payment.reset()
+    terminal.acknowledgeExpired()
+    terminal.reset()
+    feedback.warn('长时间未操作，已为您返回首页')
+    router.push('/')
+  },
+)
+</script>
+
+<template>
+  <div class="viewport">
+    <div class="stage" :style="stageStyle">
+      <BrandHeader />
+
+      <main class="stage-body">
+        <slot />
+        <div v-if="feedbackState.loadingCount > 0" class="loading-bar" />
+      </main>
+
+      <TToastHost />
+      <DemoConsole />
+      <IdleDialog />
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #17222c 0%, #0b1218 45%, #05080b 100%);
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: var(--t-canvas);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 40px 140px rgba(0, 0, 0, 0.65);
+  transform-origin: center center;
+}
+
+.stage-body {
+  position: relative;
+  height: 1812px;
+  overflow: hidden;
+}
+
+.loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--t-brand) 12%, transparent);
+
+  &::after {
+    position: absolute;
+    top: 0;
+    left: -30%;
+    width: 30%;
+    height: 100%;
+    content: '';
+    background: var(--t-brand);
+    animation: loading-slide 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes loading-slide {
+  0% {
+    left: -30%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+</style>

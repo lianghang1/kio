@@ -1,0 +1,184 @@
+/* ---------------------------------------------------------------
+   终端设计基线：1080 × 1920 固定画布，全部尺寸按此坐标系书写
+   --------------------------------------------------------------- */
+
+:root {
+  /* 主题变量默认值（靛蓝），运行时由 tenant/applyTheme 覆写 */
+  --t-brand: #12466e;
+  --t-brand-deep: #0c2137;
+  --t-brand-soft: #e7eff6;
+  --t-accent: #17756b;
+  --t-accent-soft: #e4f1ee;
+  --t-gold: #b08d4f;
+  --t-ink: #12212f;
+  --t-ink-2: #3a4e61;
+  --t-muted: #6c7f91;
+  --t-line: #d9e2ea;
+  --t-surface: #ffffff;
+  --t-surface-2: #f5f8fa;
+  --t-canvas: #edf1f5;
+  --t-danger: #a63a32;
+  --t-danger-soft: #f8eae8;
+  --t-success: #1c7a5e;
+  --t-success-soft: #e5f2ee;
+  --t-warn: #b4762a;
+  --t-radius: 8px;
+  --t-radius-key: 6px;
+
+  --stage-w: 1080px;
+  --stage-h: 1920px;
+
+  --shadow-panel: 0 1px 2px rgba(12, 33, 55, 0.04);
+  --shadow-float: 0 18px 48px rgba(9, 24, 40, 0.16);
+  --shadow-stage: 0 40px 140px rgba(0, 0, 0, 0.6);
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #070c11;
+}
+
+body {
+  font-family:
+    'Noto Sans CJK SC',
+    'Source Han Sans SC',
+    'PingFang SC',
+    'HarmonyOS Sans SC',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  font-size: 28px;
+  line-height: 1.5;
+  color: var(--t-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  outline: none;
+  background: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+img,
+svg {
+  display: block;
+}
+
+::selection {
+  color: #fff;
+  background: var(--t-brand);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--t-brand) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(12, 33, 55, 0.22) transparent;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(12, 33, 55, 0.2);
+}
+
+.scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* 状态色语义类：统一由主题变量驱动 */
+.is-success {
+  color: var(--t-success);
+}
+
+.is-danger {
+  color: var(--t-danger);
+}
+
+.is-warn {
+  color: var(--t-warn);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

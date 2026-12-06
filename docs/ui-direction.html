@@ -259,47 +259,114 @@
   .railnote u { text-decoration: none; border-bottom: 1px solid #b9c2d4; }
 
   /* ========== 扫码支付页 ========== */
-  .qrbody { flex: 1; min-height: 0; padding: 30px 40px 28px; display: flex; gap: 24px; }
-  .qrleft { flex: none; width: 520px; display: flex; flex-direction: column; align-items: center; }
-  .qramount { width: 100%; border-radius: 18px; padding: 28px 34px; color: #fff; background: linear-gradient(135deg, #2c55f0, #1d3ac4 55%, #16297e); }
-  .qramount span { font-size: 16px; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.6); }
-  .qramount b { display: block; margin-top: 6px; font-size: 62px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .qramount b i { font-style: normal; font-size: 30px; margin-right: 6px; color: rgba(255, 255, 255, 0.65); }
+  .qrbody { flex: 1; min-height: 0; padding: 28px 40px; display: flex; gap: 24px; }
+  .qrleft { flex: none; width: 620px; display: flex; flex-direction: column; gap: 20px; }
+  .qramount { flex: none; border-radius: 18px; padding: 24px 34px; color: #fff; background: linear-gradient(135deg, #2c55f0, #1d3ac4 55%, #16297e); display: flex; align-items: center; justify-content: space-between; }
+  .qramount .l span { font-size: 16px; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.6); }
+  .qramount .l b { display: block; margin-top: 6px; font-size: 54px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .qramount .l b i { font-style: normal; font-size: 28px; margin-right: 6px; color: rgba(255, 255, 255, 0.65); }
+  .qramount .r { font-size: 16px; line-height: 1.8; color: rgba(255, 255, 255, 0.72); text-align: right; }
+  .qramount .r b { color: #fff; font-weight: 500; }
+
   .qrbox {
-    margin-top: 24px; width: 100%; flex: 1; border-radius: 18px; background: #fff;
+    flex: none; width: 100%; border-radius: 18px; background: #fff;
     display: flex; flex-direction: column; align-items: center;
-    padding: 34px 30px 28px; position: relative; overflow: hidden;
+    padding: 30px 40px 24px; position: relative; overflow: hidden;
   }
-  .qrbox .qt { font-size: 22px; font-weight: 600; }
-  .qrbox .qmid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
-  .qrsquare { width: 360px; height: 360px; border-radius: 12px; background:
-    repeating-conic-gradient(#17223a 0 25%, #fff 0 50%) 0 0 / 40px 40px; position: relative; }
+  .qrbox .qt { font-size: 24px; font-weight: 600; }
+  .qrsquare {
+    margin-top: 24px; width: 520px; height: 520px; border-radius: 8px; position: relative;
+    background: repeating-conic-gradient(#17223a 0 25%, #fff 0 50%) 0 0 / 52px 52px;
+    outline: 1px solid #e7ebf3; outline-offset: 14px;
+  }
+  .qrsquare::before {
+    content: ''; position: absolute; inset: -18px; pointer-events: none;
+    background:
+      linear-gradient(#2c55f0, #2c55f0) top left / 44px 4px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) top left / 4px 44px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) top right / 44px 4px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) top right / 4px 44px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) bottom left / 44px 4px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) bottom left / 4px 44px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) bottom right / 44px 4px no-repeat,
+      linear-gradient(#2c55f0, #2c55f0) bottom right / 4px 44px no-repeat;
+  }
   .qrsquare::after {
     content: ''; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px;
     background: linear-gradient(90deg, transparent, rgba(36, 71, 230, 0.85), transparent);
     animation: scan 2.8s ease-in-out infinite alternate;
   }
-  @keyframes scan { from { top: 16px; } to { top: 344px; } }
-  .qrbox .qs { font-size: 16px; color: var(--muted); }
-  .qrright { flex: 1; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  .timercard { padding: 26px 30px; display: flex; align-items: center; gap: 22px; }
-  .timercard .big { position: relative; width: 108px; height: 108px; flex: none; }
+  @keyframes scan { from { top: 16px; } to { top: 504px; } }
+  .qrbox .qs { margin-top: 22px; font-size: 18px; color: var(--muted); }
+  .qrsteps { flex: none; width: 100%; margin-top: 20px; padding-top: 22px; border-top: 1px solid #eef1f7; display: flex; align-items: center; }
+  .qrsteps .st2 { display: flex; align-items: center; gap: 12px; font-size: 17px; color: #9aa1b0; white-space: nowrap; }
+  .qrsteps .st2.on { color: var(--brand); font-weight: 600; }
+  .qrsteps .st2 .d2 {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    background: #eef1f7; color: #9aa1b0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .qrsteps .st2.on .d2 { background: linear-gradient(135deg, #2c55f0, #1d3ac4); color: #fff; }
+  .qrsteps .st2 .d2.done { background: #e8f7ef; color: #16a34a; }
+  .qrsteps .sln { flex: 1; height: 2px; margin: 0 12px; background: #e4e8f0; border-radius: 1px; }
+
+  /* 手机支付三步引导（吸收左栏剩余高度） */
+  .guidecard { flex: 1; min-height: 0; padding: 24px 34px; display: flex; flex-direction: column; }
+  .guidecard .gt { flex: none; font-size: 21px; font-weight: 600; }
+  .guidecard ol { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 6px; }
+  .guidecard li { list-style: none; display: flex; align-items: center; gap: 20px; }
+  .guidecard li + li { border-top: 1px solid #f0f3f8; padding-top: 14px; }
+  .guidecard .gn {
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    background: #eef2ff; color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .guidecard .gx b { display: block; font-size: 21px; font-weight: 600; }
+  .guidecard .gx span { display: block; margin-top: 5px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+
+  .qrright { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .timercard { flex: none; padding: 26px 30px; display: flex; align-items: center; gap: 24px; }
+  .timercard .big { position: relative; width: 118px; height: 118px; flex: none; }
   .timercard .big svg { display: block; transform: rotate(-90deg); }
   .timercard .big b {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums;
+    font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums;
   }
-  .timercard .tt b { display: block; font-size: 22px; font-weight: 600; }
-  .timercard .tt span { display: block; margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--muted); }
-  .notecard { flex: 1; padding: 24px 30px; display: flex; flex-direction: column; justify-content: center; }
-  .notecard .nt { font-size: 21px; font-weight: 600; margin-bottom: 18px; }
-  .notecard li { list-style: none; display: flex; gap: 14px; font-size: 18px; line-height: 1.75; color: #3d4556; padding: 13px 0; }
-  .notecard li + li { border-top: 1px solid #f0f3f8; }
-  .notecard li i { font-style: normal; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #eef2ff; color: var(--brand); font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 3px; }
+  .timercard .tt b { display: block; font-size: 23px; font-weight: 600; white-space: nowrap; }
+  .timercard .tt span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.7; color: var(--muted); }
+
+  .ordcard { flex: none; padding: 26px 30px 24px; }
+  .ordcard .ot { font-size: 21px; font-weight: 600; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px; }
+  .ordcard .ot span { font-size: 15px; font-weight: 400; color: var(--muted); }
+  .ordgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+  .ordgrid .oi span { display: block; font-size: 14px; color: #8b94a5; }
+  .ordgrid .oi b { display: block; margin-top: 5px; font-size: 20px; font-weight: 600; white-space: nowrap; }
+
+  .feecard { flex: none; padding: 24px 30px; }
+  .feecard .ft { font-size: 21px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: baseline; gap: 12px; }
+  .feecard .ft span { font-size: 15px; font-weight: 400; color: var(--muted); }
+  .feecard .li { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; color: var(--muted); padding: 15px 0; font-variant-numeric: tabular-nums; border-bottom: 1px dashed #e7ebf3; }
+  .feecard .li b { color: var(--ink); font-weight: 500; font-size: 19px; }
+  .feecard .li.less, .feecard .li.less b { color: var(--teal); }
+  .feecard .li.total { border-bottom: none; padding-top: 16px; }
+  .feecard .li.total span { font-size: 20px; font-weight: 600; color: var(--ink); }
+  .feecard .li.total b { font-size: 38px; font-weight: 600; }
+  .feecard .li.total b i { font-style: normal; font-size: 21px; margin-right: 4px; color: var(--muted); }
+
+  .notecard { flex: 1; min-height: 0; padding: 24px 30px; display: flex; flex-direction: column; }
+  .notecard .nt { flex: none; font-size: 21px; font-weight: 600; }
+  .notecard ul { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 4px; }
+  .notecard li { list-style: none; display: flex; gap: 16px; }
+  .notecard li + li { border-top: 1px solid #f0f3f8; padding-top: 14px; }
+  .notecard li i { font-style: normal; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #eef2ff; color: var(--brand); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .notecard li .nx b { display: block; font-size: 19px; font-weight: 600; color: #2b3345; }
+  .notecard li .nx span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.6; color: var(--muted); }
   .qrcall {
-    flex: none; height: 80px; border-radius: 14px; border: 2px solid #e3e8f2; background: #fff;
+    flex: none; height: 88px; border-radius: 14px; border: 2px solid #e3e8f2; background: #fff;
     display: flex; align-items: center; justify-content: center; gap: 14px;
-    font-size: 20px; font-weight: 500; color: #3d4556;
+    font-size: 21px; font-weight: 500; color: #3d4556;
   }
 
   /* ========== 说明区 ========== */
@@ -577,36 +644,90 @@
         <div class="qrbody">
           <div class="qrleft">
             <div class="qramount">
-              <span>应缴合计</span>
-              <b><i>¥</i>7,380.00</b>
+              <div class="l">
+                <span>应缴合计</span>
+                <b><i>¥</i>7,380.00</b>
+              </div>
+              <div class="r">原始 ¥9,120.00<br>已减免 <b>¥1,740.00</b></div>
             </div>
+
             <div class="qrbox">
               <div class="qt">请使用微信「扫一扫」</div>
-              <div class="qmid">
-                <div class="qrsquare"></div>
-                <div class="qs">扫码后请在手机上完成支付，本屏自动更新结果</div>
+              <div class="qrsquare"></div>
+              <div class="qs">扫码后请在手机上完成支付，本屏自动更新结果</div>
+              <div class="qrsteps">
+                <div class="st2 done"><span class="d2">✓</span>生成订单</div>
+                <div class="sln"></div>
+                <div class="st2 on"><span class="d2">2</span>等待扫码</div>
+                <div class="sln"></div>
+                <div class="st2"><span class="d2">3</span>支付结果</div>
               </div>
+            </div>
+
+            <div class="card guidecard">
+              <div class="gt">手机支付，三步完成</div>
+              <ol>
+                <li>
+                  <span class="gn">1</span>
+                  <span class="gx"><b>打开手机「扫一扫」</b><span>微信、支付宝均可，无需安装其他应用</span></span>
+                </li>
+                <li>
+                  <span class="gn">2</span>
+                  <span class="gx"><b>对准屏幕上的二维码</b><span>保持 20–40 厘米距离，听到提示音即识别成功</span></span>
+                </li>
+                <li>
+                  <span class="gn">3</span>
+                  <span class="gx"><b>在手机上确认支付</b><span>支付成功后本屏自动跳转，凭条自动打印</span></span>
+                </li>
+              </ol>
             </div>
           </div>
 
           <div class="qrright">
             <div class="card timercard">
               <div class="big">
-                <svg width="108" height="108"><circle cx="54" cy="54" r="47" fill="none" stroke="#eef1f7" stroke-width="10"/><circle cx="54" cy="54" r="47" fill="none" stroke="#2447e6" stroke-width="10" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="88"/></svg>
+                <svg width="118" height="118"><circle cx="59" cy="59" r="50" fill="none" stroke="#eef1f7" stroke-width="10"/><circle cx="59" cy="59" r="50" fill="none" stroke="#2447e6" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="94"/></svg>
                 <b>2:10</b>
               </div>
               <div class="tt">
                 <b>订单等待支付中</b>
-                <span>订单号 BY202512050018<br>超时未支付将自动取消，<br>取消前会先向后台确认支付结果</span>
+                <span>超时未支付将自动取消，取消前会先向后台确认支付结果</span>
               </div>
+            </div>
+
+            <div class="card ordcard">
+              <div class="ot">订单信息<span>单号 BY202512050018</span></div>
+              <div class="ordgrid">
+                <div class="oi"><span>业务类型</span><b>火化及告别服务</b></div>
+                <div class="oi"><span>逝者</span><b>张建国</b></div>
+                <div class="oi"><span>厅堂</span><b>安和厅（中厅）</b></div>
+                <div class="oi"><span>告别时间</span><b>12-05 09:20</b></div>
+              </div>
+            </div>
+
+            <div class="card feecard">
+              <div class="ft">收费摘要<span>共 30 项 · 已逐项核对</span></div>
+              <div class="li"><span>基本服务（24 项）</span><b>¥6,880.00</b></div>
+              <div class="li"><span>自选服务与商品（6 项）</span><b>¥2,240.00</b></div>
+              <div class="li less"><span>惠民减免</span><b>−¥1,740.00</b></div>
+              <div class="li total"><span>应缴合计</span><b><i>¥</i>7,380.00</b></div>
             </div>
 
             <div class="card notecard">
               <div class="nt">温馨提示</div>
               <ul>
-                <li><i>1</i>支付过程中请勿离开，也不要重复扫码</li>
-                <li><i>2</i>支付成功后凭条将自动打印，请稍候</li>
-                <li><i>3</i>如已完成支付但页面未更新，请点击下方求助</li>
+                <li>
+                  <i>1</i>
+                  <span class="nx"><b>请勿离开，也不要重复扫码</b><span>重复扫码可能生成新订单，导致重复扣款</span></span>
+                </li>
+                <li>
+                  <i>2</i>
+                  <span class="nx"><b>支付成功后凭条自动打印</b><span>请稍候，并在出纸口取走凭条与领取指引</span></span>
+                </li>
+                <li>
+                  <i>3</i>
+                  <span class="nx"><b>页面未更新？</b><span>若手机已扣款但本屏未变化，请点击下方求助</span></span>
+                </li>
               </ul>
             </div>
 

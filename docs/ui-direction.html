@@ -2,399 +2,354 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>殡仪馆自助终端 · 视觉优化方向</title>
+<title>殡仪馆自助终端 · 视觉方向 V2（自助机范式）</title>
 <style>
-  @font-face { font-family: 'SerifSC'; src: local('Noto Serif CJK SC'), local('Songti SC'), local('SimSun'); }
-  @font-face { font-family: 'SansSC'; src: local('Noto Sans CJK SC'), local('PingFang SC'), local('Microsoft YaHei'); }
-
   :root {
-    --paper: #f4f1eb;
-    --paper-2: #ede9e1;
-    --ink: #17293b;
-    --ink-2: #43525f;
-    --muted: #8c8f93;
-    --line: #dcd5c8;
-    --gold: #a5713f;
-    --deep: #101e2c;
-    --deep-2: #1a2f42;
+    --bg: #f3f5f9;
+    --ink: #17223a;
+    --muted: #7d8595;
+    --line: #e2e6ee;
+    --brand: #2447e6;
+    --brand-deep: #16297e;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   body {
-    background: #e9e5dd;
-    color: #17293b;
-    font-family: 'SansSC', system-ui, sans-serif;
+    background: #e8ebf1; color: var(--ink);
+    font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
     padding: 48px 32px 96px;
     -webkit-font-smoothing: antialiased;
   }
-
   .doc-head { max-width: 1080px; margin: 0 auto 44px; }
-  .doc-head .eyebrow {
-    font-size: 12px; letter-spacing: 0.22em; color: var(--gold); margin-bottom: 14px;
-  }
-  .doc-head h1 {
-    font-family: 'SerifSC', serif; font-size: 40px; font-weight: 500; letter-spacing: 0.01em;
-  }
-  .doc-head p { margin-top: 12px; font-size: 15px; line-height: 1.8; color: #5d6670; max-width: 760px; }
+  .doc-head .eyebrow { font-size: 12px; letter-spacing: 0.2em; color: var(--brand); margin-bottom: 14px; }
+  .doc-head h1 { font-size: 38px; font-weight: 600; }
+  .doc-head p { margin-top: 14px; font-size: 15px; line-height: 1.9; color: #565f6e; max-width: 800px; }
+  .doc-head p b { color: var(--ink); }
 
-  .row { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; }
+  .refs {
+    max-width: 1080px; margin: 26px auto 0; display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 14px 28px;
+  }
+  .refs div {
+    font-size: 13px; line-height: 1.8; color: #565f6e; padding-left: 16px;
+    border-left: 3px solid #cdd6e8;
+  }
+  .refs b { display: block; color: var(--ink); font-weight: 600; }
 
+  .row { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; margin-top: 44px; }
   .item { width: min(calc(50% - 16px), 520px); }
-  .item.wide { width: min(100%, 520px); }
-
   .item .cap { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
   .item .cap b { font-size: 15px; font-weight: 600; }
-  .item .cap span { font-size: 12px; color: #7d838a; letter-spacing: 0.04em; }
+  .item .cap span { font-size: 12px; color: #7d838a; }
   .item .cap em {
     font-style: normal; font-size: 11px; letter-spacing: 0.1em; padding: 3px 8px;
-    border: 1px solid #c9c1b2; color: #8a7a63; border-radius: 2px;
+    border: 1px solid #c3cbdb; color: #6b7484; border-radius: 2px;
   }
-  .item.after .cap em { border-color: var(--gold); color: var(--gold); }
+  .item.after .cap em { border-color: var(--brand); color: var(--brand); }
 
   .box {
     position: relative; width: 100%; aspect-ratio: 1080 / 1920;
     overflow: hidden; background: #000;
-    box-shadow: 0 18px 48px rgba(23, 41, 59, 0.14);
+    box-shadow: 0 18px 48px rgba(23, 41, 59, 0.16);
   }
   .box > .frame {
-    position: absolute; top: 0; left: 0;
-    width: 1080px; height: 1920px; transform-origin: top left;
-    background: var(--paper); overflow: hidden;
+    position: absolute; top: 0; left: 0; width: 1080px; height: 1920px;
+    transform-origin: top left; background: var(--bg); overflow: hidden;
+    display: flex; flex-direction: column;
   }
   .box > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-  /* ============ 新首页 ============ */
-  .frame.home { display: flex; flex-direction: column; }
-
-  .topbar {
-    height: 104px; flex: none; padding: 0 56px;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--line);
+  /* ============ V2 首页 ============ */
+  .banner {
+    flex: none; height: 176px; padding: 0 52px;
+    background: linear-gradient(120deg, #2c55f0 0%, #2447e6 46%, #1a2f9e 100%);
+    color: #fff; display: flex; align-items: center; justify-content: space-between;
   }
-  .brand { display: flex; align-items: center; gap: 16px; }
-  .brand .mark {
-    width: 38px; height: 38px; border: 1px solid var(--ink);
+  .banner .brand { display: flex; align-items: center; gap: 18px; }
+  .banner .mark {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35);
     display: flex; align-items: center; justify-content: center;
-    font-family: 'SerifSC', serif; font-size: 21px; letter-spacing: 0;
+    font-size: 26px; font-weight: 600;
   }
-  .brand .txt b { display: block; font-size: 20px; font-weight: 500; letter-spacing: 0.08em; }
-  .brand .txt span { display: block; margin-top: 3px; font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
+  .banner .txt b { display: block; font-size: 27px; font-weight: 600; letter-spacing: 0.05em; }
+  .banner .txt span { display: block; margin-top: 6px; font-size: 14px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.66); }
+  .banner .clock { text-align: right; }
+  .banner .clock b { display: block; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .banner .clock span { display: block; margin-top: 4px; font-size: 14px; color: rgba(255, 255, 255, 0.66); }
 
-  .clock { display: flex; align-items: baseline; gap: 18px; }
-  .clock b { font-size: 25px; font-weight: 400; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-  .clock span { font-size: 12px; letter-spacing: 0.1em; color: var(--muted); }
+  .main { flex: 1; min-height: 0; padding: 30px 44px 26px; display: flex; flex-direction: column; }
 
-  .main { flex: 1; min-height: 0; padding: 44px 56px 0; display: flex; flex-direction: column; }
+  .hero-row { flex: none; display: grid; grid-template-columns: 58fr 42fr; gap: 22px; height: 430px; }
 
-  .hero {
-    position: relative; flex: none; height: 800px;
-    background: var(--deep); color: var(--paper);
-    padding: 56px 60px 52px; overflow: hidden;
+  .tile-main {
+    border-radius: 22px; padding: 42px 44px; color: #fff;
+    background: linear-gradient(135deg, #2c55f0, #1d3ac4 55%, #16297e);
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
   }
-  .hero .kicker {
-    display: flex; align-items: center; gap: 14px;
-    font-size: 12px; letter-spacing: 0.2em; color: var(--gold);
+  .tile-main .ico { margin-bottom: auto; }
+  .tile-main h1 { font-size: 56px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.25; }
+  .tile-main .d { margin-top: 14px; font-size: 19px; line-height: 1.7; color: rgba(255, 255, 255, 0.72); }
+  .tile-main .cta {
+    margin-top: 28px; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 14px;
+    height: 78px; padding: 0 36px; border-radius: 14px;
+    background: #fff; color: #1d3ac4; font-size: 23px; font-weight: 600; letter-spacing: 0.06em;
   }
-  .hero .kicker i { display: block; width: 28px; height: 1px; background: var(--gold); }
+  .tile-main .glow {
+    position: absolute; right: -110px; bottom: -130px; width: 380px; height: 380px;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.09);
+  }
+  .tile-main .glow2 {
+    position: absolute; right: 40px; bottom: 90px; width: 180px; height: 180px;
+    border-radius: 50%; background: rgba(255, 255, 255, 0.07);
+  }
 
-  .hero h1 {
-    margin-top: 56px;
-    font-family: 'SerifSC', serif; font-weight: 500;
-    font-size: 112px; line-height: 1.16; letter-spacing: 0.03em;
+  .tile-mall {
+    border-radius: 22px; padding: 38px 40px; color: #fff;
+    background: linear-gradient(135deg, #12a181, #0c7a66 60%, #0a5e50);
+    display: flex; flex-direction: column;
   }
-  .hero .rule { width: 72px; height: 1px; background: rgba(244, 241, 235, 0.34); margin: 34px 0 26px; }
-  .hero .desc {
-    font-size: 20px; line-height: 1.75; color: rgba(244, 241, 235, 0.6); letter-spacing: 0.02em;
+  .tile-mall h2 { margin-top: auto; font-size: 44px; font-weight: 600; }
+  .tile-mall .d { margin-top: 12px; font-size: 17px; line-height: 1.65; color: rgba(255, 255, 255, 0.72); }
+  .tile-mall .go {
+    margin-top: 24px; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 12px;
+    height: 64px; padding: 0 28px; border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55); color: #fff; font-size: 19px; font-weight: 500;
   }
 
-  .hero .cta {
-    position: absolute; left: 60px; bottom: 132px;
-    display: inline-flex; align-items: center; gap: 26px;
-    height: 84px; padding: 0 34px 0 36px;
-    border: 1px solid rgba(244, 241, 235, 0.3);
-    font-size: 23px; letter-spacing: 0.1em; color: var(--paper);
+  .grid { flex: 1; min-height: 0; margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 22px; }
+  .tile {
+    border-radius: 20px; padding: 30px 34px; color: #fff;
+    display: flex; flex-direction: column;
   }
-  .hero .cta .arrow { font-size: 24px; line-height: 1; color: var(--gold); }
-
-  .hero .steps {
-    position: absolute; left: 60px; right: 60px; bottom: 54px;
-    display: flex; align-items: center; gap: 0;
-    border-top: 1px solid rgba(244, 241, 235, 0.14); padding-top: 22px;
+  .tile .no {
+    font-size: 12px; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.5);
+    font-variant-numeric: tabular-nums;
   }
-  .hero .steps .st { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(244, 241, 235, 0.45); }
-  .hero .steps .st b { font-weight: 400; color: var(--gold); font-size: 12px; letter-spacing: 0.1em; }
-  .hero .steps .sep { width: 1px; height: 12px; background: rgba(244, 241, 235, 0.16); margin: 0 26px; }
-
-  .hero .vertical {
-    position: absolute; right: 44px; top: 56px;
-    writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.44em;
-    color: rgba(244, 241, 235, 0.22);
-  }
-  .hero .arc { position: absolute; right: -80px; bottom: 96px; opacity: 0.13; }
-
-  .entries {
-    flex: 0 0 auto; margin: auto 0;
-    display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 268px;
-    column-gap: 40px; row-gap: 64px;
-  }
-  .entry {
-    position: relative; padding: 0;
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .entry .no {
-    display: flex; align-items: center; gap: 14px;
-    font-size: 11px; letter-spacing: 0.18em; color: var(--muted); font-variant-numeric: tabular-nums;
-  }
-  .entry .no::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-  .entry h3 {
-    margin-top: 20px; font-size: 38px; font-weight: 500; letter-spacing: 0.03em; line-height: 1.2;
-  }
-  .entry p {
-    margin-top: 14px; font-size: 16px; line-height: 1.75; color: var(--muted); letter-spacing: 0.02em;
-  }
-  .entry .sub {
-    margin-top: 12px; font-size: 14px; line-height: 1.9; color: #9b9a94;
-    letter-spacing: 0.03em; display: flex; flex-wrap: wrap; gap: 0 12px;
-  }
-  .entry .sub i { font-style: normal; }
-  .entry .go {
-    margin-top: 26px;
-    font-size: 17px; color: #a9a29a; letter-spacing: 0.08em;
-  }
-  .entry.is-mall { background: #efe4d5; padding: 0 24px; }
-  .entry.is-mall h3 { color: var(--ink); }
-  .entry.is-mall .no { color: #9a7c58; }
-  .entry.is-mall .go { color: var(--gold); }
-  .entry.is-empty { justify-content: center; }
-  .entry.is-empty .no::after { background: transparent; }
-  .entry .memo { display: flex; flex-direction: column; gap: 10px; }
-  .entry .memo span { font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
-  .entry .memo b { font-size: 15px; font-weight: 400; color: #7f7a70; letter-spacing: 0.04em; line-height: 1.7; }
-  .entry .memo b em { font-style: normal; color: var(--gold); }
+  .tile .ico { margin: auto 0 18px; opacity: 0.95; }
+  .tile h3 { font-size: 36px; font-weight: 600; letter-spacing: 0.02em; }
+  .tile .d { margin-top: auto; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.66); display: flex; gap: 8px; flex-wrap: wrap; }
+  .tile .d i { font-style: normal; }
+  .tile .d i + i::before { content: '/'; margin-right: 8px; color: rgba(255, 255, 255, 0.35); }
 
   .footbar {
-    flex: none; height: 108px; padding: 0 56px;
-    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
-    border-top: 1px solid var(--line);
+    flex: none; height: 128px; padding: 0 44px;
+    background: #121c40; color: #fff;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px;
   }
-  .footbar .cell:nth-child(2) { justify-self: center; }
-  .footbar .cell:nth-child(3) { justify-self: end; text-align: right; }
-  .footbar .cell { display: flex; flex-direction: column; gap: 6px; }
-  .footbar .cell span { font-size: 10px; letter-spacing: 0.18em; color: var(--muted); }
-  .footbar .cell b { font-size: 19px; font-weight: 400; letter-spacing: 0.04em; }
-  .footbar .cell b.hot { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .footbar .help {
+    display: inline-flex; align-items: center; gap: 14px;
+    height: 72px; padding: 0 30px; border-radius: 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    font-size: 20px; font-weight: 500; letter-spacing: 0.06em;
+  }
+  .footbar .hot { text-align: center; }
+  .footbar .hot span { display: block; font-size: 12px; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.45); }
+  .footbar .hot b { display: block; margin-top: 6px; font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .footbar .dev { text-align: right; font-size: 13px; line-height: 1.9; color: rgba(255, 255, 255, 0.5); }
+  .footbar .dev b { color: rgba(255, 255, 255, 0.8); font-weight: 500; }
 
-  /* ============ 新缴费页 ============ */
-  .frame.pay { display: flex; flex-direction: column; }
-  .frame.pay .main { flex: 1; min-height: 0; padding: 40px 56px 0; display: flex; flex-direction: column; }
-  .pagehead { flex: none; display: flex; align-items: flex-end; justify-content: space-between; }
-  .pagehead .l h1 {
-    margin-top: 18px; font-family: 'SerifSC', serif; font-weight: 500;
-    font-size: 54px; letter-spacing: 0.03em;
+  /* ============ V2 缴费页 ============ */
+  .frame.pay .banner { height: 132px; }
+  .payhead { flex: none; padding: 26px 44px 0; }
+  .steps {
+    display: flex; align-items: center; gap: 0;
+    background: #fff; border-radius: 18px; padding: 20px 30px;
+    box-shadow: 0 2px 10px rgba(23, 41, 59, 0.05);
   }
-  .pagehead .k { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: 0.2em; color: var(--gold); }
-  .pagehead .k i { width: 24px; height: 1px; background: var(--gold); display: block; }
-  .pagehead .steps { display: flex; gap: 12px; align-items: center; padding-bottom: 8px; }
-  .pagehead .steps u {
-    text-decoration: none; font-size: 13px; letter-spacing: 0.06em; color: var(--muted);
-    padding: 7px 14px; border: 1px solid var(--line);
+  .steps .st { display: flex; align-items: center; gap: 14px; }
+  .steps .n {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #e9edf5; color: #8b94a5; font-size: 20px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
   }
-  .pagehead .steps u.on { border-color: var(--ink); color: var(--ink); background: #fff; }
+  .steps .t b { display: block; font-size: 19px; font-weight: 600; color: #a4abba; }
+  .steps .t span { display: block; margin-top: 2px; font-size: 12px; color: #b6bdc9; }
+  .steps .st.done .n { background: #e3f4ee; color: #0c7a66; }
+  .steps .st.done .t b { color: var(--ink); }
+  .steps .st.on .n { background: linear-gradient(135deg, #2c55f0, #1d3ac4); color: #fff; box-shadow: 0 6px 14px rgba(36, 71, 230, 0.35); }
+  .steps .st.on .t b { color: var(--ink); }
+  .steps .ln { flex: 1; height: 2px; margin: 0 20px; background: #e4e8f0; border-radius: 1px; }
+  .steps .ln.done { background: #bcd9cf; }
 
+  .paymain { flex: 1; min-height: 0; padding: 24px 44px 0; display: flex; flex-direction: column; }
   .summary {
-    flex: none; margin-top: 34px; background: var(--deep-2); color: var(--paper);
-    padding: 34px 40px; display: flex; align-items: center; justify-content: space-between;
+    flex: none; border-radius: 20px; padding: 30px 38px; color: #fff;
+    background: linear-gradient(135deg, #2c55f0, #1d3ac4 55%, #16297e);
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .summary .l b {
-    display: block; font-family: 'SerifSC', serif; font-weight: 500; font-size: 38px; letter-spacing: 0.03em;
-  }
-  .summary .l span {
-    display: block; margin-top: 12px; font-size: 13px; letter-spacing: 0.06em; color: rgba(244, 241, 235, 0.5);
-  }
+  .summary .l b { display: block; font-size: 36px; font-weight: 600; }
+  .summary .l span { display: block; margin-top: 12px; font-size: 15px; color: rgba(255, 255, 255, 0.62); letter-spacing: 0.02em; }
   .summary .r { text-align: right; }
-  .summary .r span { display: block; font-size: 11px; letter-spacing: 0.2em; color: rgba(244, 241, 235, 0.45); }
-  .summary .r b {
-    display: block; margin-top: 6px; font-size: 54px; font-weight: 400; letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
-  }
+  .summary .r span { display: block; font-size: 13px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.55); }
+  .summary .r b { display: block; margin-top: 4px; font-size: 52px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
 
-  .feehead {
-    flex: none; margin-top: 40px; display: flex; justify-content: space-between; align-items: baseline;
-  }
-  .feehead b { font-size: 19px; font-weight: 500; letter-spacing: 0.08em; }
-  .feehead span { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+  .feehead { flex: none; display: flex; justify-content: space-between; align-items: baseline; padding: 26px 8px 14px; }
+  .feehead b { font-size: 22px; font-weight: 600; }
+  .feehead b i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--brand); background: #e8edfd; border-radius: 8px; padding: 3px 10px; margin-left: 10px; }
+  .feehead span { font-size: 14px; color: var(--muted); }
 
-  .feedouble { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin-top: 14px; }
-  .fcol { display: flex; flex-direction: column; }
+  .feelist { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-content: start; }
   .frow {
-    flex: 1; display: flex; align-items: center;
-    border-bottom: 1px solid #e3ddd3; font-size: 15px; color: var(--ink-2);
+    height: 60px; display: flex; align-items: center;
+    background: #fff; border-radius: 12px; padding: 0 24px; margin-bottom: 11px;
+    font-size: 17px;
   }
-  .frow .n { width: 34px; font-size: 11px; color: #b6b0a4; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-  .frow .p { flex: 1; color: var(--ink); letter-spacing: 0.02em; }
-  .frow .a { width: 88px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .frow .n { width: 30px; font-size: 13px; color: #a7aebc; font-variant-numeric: tabular-nums; }
+  .frow .p { flex: 1; color: var(--ink); }
+  .frow .a { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .frow .a i { font-style: normal; font-size: 13px; color: #9aa1af; font-weight: 400; margin-right: 2px; }
 
   .settle {
-    flex: none; height: 132px; margin: 0 -56px; padding: 0 56px;
-    background: var(--deep); display: flex; align-items: center; justify-content: space-between;
-    color: var(--paper);
+    flex: none; margin: 18px -44px 0; padding: 26px 44px;
+    background: #fff; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 -6px 24px rgba(23, 41, 59, 0.06);
   }
-  .settle .ways { display: flex; gap: 10px; }
-  .settle .ways u {
-    text-decoration: none; font-size: 15px; letter-spacing: 0.04em;
-    padding: 15px 22px; border: 1px solid rgba(244, 241, 235, 0.22); color: rgba(244, 241, 235, 0.6);
+  .settle .ways { display: flex; gap: 12px; }
+  .settle .w {
+    display: flex; align-items: center; gap: 12px;
+    height: 66px; padding: 0 26px; border-radius: 14px;
+    border: 2px solid #dfe4ee; color: #6f7787; font-size: 18px; font-weight: 500;
   }
-  .settle .ways u.on { border-color: var(--gold); color: var(--paper); }
-  .settle .sum { display: flex; align-items: center; gap: 34px; }
-  .settle .sum .amt span { display: block; font-size: 10px; letter-spacing: 0.2em; color: rgba(244, 241, 235, 0.45); text-align: right; }
-  .settle .sum .amt b {
-    display: block; margin-top: 4px; font-size: 58px; font-weight: 400; letter-spacing: 0.01em;
-    font-variant-numeric: tabular-nums;
-  }
+  .settle .w.on { border-color: var(--brand); color: #1d3ac4; background: #f0f4ff; }
+  .settle .w .dot { width: 22px; height: 22px; border-radius: 50%; background: #d8dee9; }
+  .settle .w.on .dot { background: linear-gradient(135deg, #2c55f0, #1d3ac4); }
+  .settle .r { display: flex; align-items: center; gap: 28px; }
+  .settle .amt span { display: block; font-size: 12px; letter-spacing: 0.14em; color: var(--muted); text-align: right; }
+  .settle .amt b { display: block; margin-top: 2px; font-size: 46px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .settle .btn {
-    height: 76px; padding: 0 44px; display: flex; align-items: center;
-    background: var(--gold); color: #1a1208; font-size: 20px; letter-spacing: 0.1em;
+    height: 78px; padding: 0 46px; border-radius: 16px;
+    background: linear-gradient(135deg, #2c55f0, #1d3ac4); color: #fff;
+    font-size: 22px; font-weight: 600; letter-spacing: 0.08em;
+    display: flex; align-items: center;
+    box-shadow: 0 10px 22px rgba(36, 71, 230, 0.32);
   }
 
-  /* ============ 规则区 ============ */
-  .rules { max-width: 1080px; margin: 64px auto 0; }
-  .rules h2 {
-    font-family: 'SerifSC', serif; font-size: 28px; font-weight: 500; letter-spacing: 0.02em;
-    padding-bottom: 18px; border-bottom: 1px solid #d5cec1;
-  }
-  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px 56px; margin-top: 36px; }
-  .g h4 { font-size: 13px; letter-spacing: 0.16em; color: #8a7a63; margin-bottom: 14px; }
-  .g p { font-size: 14px; line-height: 1.85; color: #4d5560; }
-  .g p strong { font-weight: 600; color: #17293b; }
-  .plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 30px; }
-  .pl { border-top: 2px solid #17293b; padding-top: 18px; }
-  .pl b { font-family: 'SerifSC', serif; font-size: 26px; font-weight: 500; letter-spacing: 0.04em; }
-  .pl span { margin-left: 10px; font-size: 12px; color: #8a7a63; letter-spacing: 0.06em; }
-  .pl p { margin-top: 14px; font-size: 13px; line-height: 1.9; color: #4d5560; }
-  .pl em { display: block; margin-top: 14px; font-style: normal; font-size: 12px; line-height: 1.8; color: #9b9a94; padding-top: 14px; border-top: 1px dashed #d8d1c4; }
-  .g p + p { margin-top: 10px; }
-  .swatches { display: flex; gap: 8px; margin-bottom: 16px; }
-  .sw { flex: 1; height: 54px; }
-  .sw i { display: block; height: 32px; }
-  .sw b { display: block; margin-top: 6px; font-size: 10px; font-weight: 400; color: #8b8f95; letter-spacing: 0.04em; }
-
-  .scale-row { display: flex; align-items: baseline; gap: 18px; padding: 10px 0; border-bottom: 1px dashed #d8d1c4; }
-  .scale-row span { font-size: 11px; color: #8b8f95; width: 44px; letter-spacing: 0.08em; flex: none; }
-  .scale-row em { margin-left: auto; font-style: normal; font-size: 11px; color: #b3aa9a; font-variant-numeric: tabular-nums; }
-  .scale-row b { flex: none; }
-  .scale-row b { font-family: 'SerifSC', serif; font-weight: 500; }
+  /* ============ 说明区 ============ */
+  .rules { max-width: 1080px; margin: 72px auto 0; }
+  .rules h2 { font-size: 26px; font-weight: 600; padding-bottom: 18px; border-bottom: 1px solid #d5dbe7; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 56px; margin-top: 34px; }
+  .g h4 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .g h4 i { font-style: normal; color: var(--brand); margin-right: 8px; }
+  .g p { font-size: 14px; line-height: 1.9; color: #4d5560; }
+  .g p strong { color: var(--ink); }
+  .swatches { display: flex; gap: 8px; margin: 4px 0 16px; }
+  .sw { flex: 1; }
+  .sw i { display: block; height: 40px; border-radius: 8px; }
+  .sw b { display: block; margin-top: 6px; font-size: 10px; font-weight: 400; color: #8b8f95; }
 
   @media (max-width: 760px) {
     body { padding: 28px 16px 64px; }
     .item { width: 100%; }
-    .grid2, .plan { grid-template-columns: 1fr; gap: 28px; }
-    .doc-head h1 { font-size: 28px; }
+    .grid2, .refs { grid-template-columns: 1fr; gap: 24px; }
+    .doc-head h1 { font-size: 26px; }
   }
 </style>
 </head>
 <body>
 
 <div class="doc-head">
-  <div class="eyebrow">VISUAL DIRECTION / 2026</div>
-  <h1>从「科技仪表盘」转向「墨与纸」</h1>
-  <p>问题不在「科技感给得不够」，而在<b>秩序</b>：现在把手机 App 的卡片语言直接放大到了 1080×1920，靠网格、光斑、扫描线、角标来制造情绪，信息本身却没有层级。下面是同一套信息架构下的一次视觉重排——不减功能、不动交互，只重排秩序。</p>
+  <div class="eyebrow">VISUAL DIRECTION V2 / 2026</div>
+  <h1>回到「标准自助机」范式：浅底 + 蓝系磁贴 + 步骤引导</h1>
+  <p>参考了真实投产的医院 / 政务自助机设计稿后重做的方向。医院自助机的共识是：<b>浅色底、一个品牌主色、彩色磁贴做功能区隔、大字号、步骤条常驻、一屏一任务</b>。殡仪馆只需要把「多彩」收敛为「蓝系同色相 + 两个点缀」，保持庄重的同时保留自助机的识别度。</p>
+</div>
+
+<div class="refs">
+  <div><b>泰安市中医医院 · 医疗自助机（站酷 2.9 万浏览）</b>深色渐变底 + 彩色功能磁贴：每卡一个白色实心图标 + 大字标题，主行动（就诊取号）用横置大条突出——这是国内投产自助机最常见的磁贴范式。</div>
+  <div><b>吉林大学中日联谊医院 · 自助机改造复盘</b>升级三件事：字体显著放大、去掉繁杂装饰、核心功能（挂号 / 缴费 / 打印）排列整齐且色彩区分明显。</div>
+  <div><b>医疗自助机 UX 设计原则（百度健康）</b>核心功能图标 ≥6cm 且间距 ≥2cm；图标具象化；界面颜色 ≤4 种；对比度 ≥4.5:1；首页只放 3–4 个核心功能。</div>
+  <div><b>微医智能终端设计师的一手教训</b>「一开始入了误区，使用了大量插画形式，但用户更在意的是解决问题——界面不需要花哨，只需直白简单，尽可能减少干扰项。」</div>
 </div>
 
 <div class="row">
   <div class="item before">
-    <div class="cap"><b>现状</b><span>首页</span><em>DASHBOARD</em></div>
+    <div class="cap"><b>现状</b><span>首页</span><em>CURRENT</em></div>
     <div class="box"><img src="screenshots/01-home.png" alt="现状"></div>
   </div>
 
   <div class="item after">
-    <div class="cap"><b>方向 A</b><span>首页</span><em>INK &amp; PAPER</em></div>
+    <div class="cap"><b>方向 V2</b><span>首页</span><em>KIOSK STANDARD</em></div>
     <div class="box">
       <div class="frame home">
-        <div class="topbar">
+        <div class="banner">
           <div class="brand">
             <div class="mark">宁</div>
-            <div class="txt"><b>宁和殡仪馆</b><span>综合自助服务终端 · NH-A03</span></div>
+            <div class="txt"><b>宁和殡仪馆</b><span>综合自助服务终端</span></div>
           </div>
-          <div class="clock"><span>12月6日 周日</span><b>09:39</b></div>
+          <div class="clock"><b>09:39</b><span>12月6日 星期日</span></div>
         </div>
 
         <div class="main">
-          <div class="hero">
-            <svg class="arc" width="420" height="420" viewBox="0 0 420 420" fill="none">
-              <circle cx="210" cy="210" r="209" stroke="#f4f1eb" stroke-width="1"/>
-              <circle cx="210" cy="210" r="160" stroke="#f4f1eb" stroke-width="1"/>
-              <circle cx="210" cy="210" r="111" stroke="#f4f1eb" stroke-width="1"/>
-            </svg>
-            <div class="vertical">SELF-SERVICE TERMINAL</div>
+          <div class="hero-row">
+            <div class="tile-main">
+              <i class="glow"></i><i class="glow2"></i>
+              <div class="ico">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M9 9h4M9 13h2.5"/></svg>
+              </div>
+              <h1>业务查询<br>与缴费</h1>
+              <div class="d">凭身份证查询待缴费用<br>核对明细后现场完成支付</div>
+              <div class="cta">开始办理 <span>→</span></div>
+            </div>
 
-            <div class="kicker"><i></i>01 / 业务办理</div>
-            <h1>业务查询<br>与缴费</h1>
-            <div class="rule"></div>
-            <div class="desc">凭身份证查询待缴费用，核对明细后现场完成支付。<br>支持读卡、扫码与手工输入三种方式。</div>
-
-            <div class="cta">开始查询<span class="arrow">→</span></div>
-
-            <div class="steps">
-              <div class="st"><b>01</b>身份核验</div>
-              <i class="sep"></i>
-              <div class="st"><b>02</b>明细核对</div>
-              <i class="sep"></i>
-              <div class="st"><b>03</b>扫码支付</div>
+            <div class="tile-mall">
+              <div class="ico">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </div>
+              <h2>商品服务</h2>
+              <div class="d">鲜花花圈 · 寿衣寿被 · 骨灰盒<br>现场选购，清单结算</div>
+              <div class="go">进入选购 →</div>
             </div>
           </div>
 
-          <div class="entries">
-            <div class="entry is-mall">
-              <div class="no">02</div>
-              <h3>商品服务</h3>
-              <div class="sub"><i>鲜花花圈</i><i>寿衣寿被</i><i>骨灰盒</i></div>
-              <div class="go">进入选购 →</div>
-            </div>
-            <div class="entry">
+          <div class="grid">
+            <div class="tile" style="background:linear-gradient(135deg,#2a6bc2,#1a4e96)">
               <div class="no">03</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="m9 11 2 2 4-4"/></svg></div>
               <h3>电子发票</h3>
-              <div class="sub"><i>待开票查询</i><i>发票重开</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>待开票查询</i><i>发票重开</i><i>打印明细</i></div>
             </div>
-            <div class="entry">
+            <div class="tile" style="background:linear-gradient(135deg,#5f63c9,#44489e)">
               <div class="no">04</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3 6 1 1 2-2"/><path d="m3 12 1 1 2-2"/><path d="m3 18 1 1 2-2"/></svg></div>
               <h3>收费公示</h3>
-              <div class="sub"><i>政府定价</i><i>市场调节价</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>政府定价</i><i>市场调节价</i><i>惠民减免</i></div>
             </div>
-            <div class="entry">
+            <div class="tile" style="background:linear-gradient(135deg,#5d6d85,#414f66)">
               <div class="no">05</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
               <h3>办事指南</h3>
-              <div class="sub"><i>办理流程</i><i>所需材料</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>办理流程</i><i>所需材料</i><i>常见问题</i></div>
             </div>
-            <div class="entry">
+            <div class="tile" style="background:linear-gradient(135deg,#4d4f96,#35376c)">
               <div class="no">06</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg></div>
               <h3>单位介绍</h3>
-              <div class="sub"><i>馆区分布</i><i>服务承诺</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>馆区分布</i><i>服务承诺</i><i>联系方式</i></div>
             </div>
-            <div class="entry">
+            <div class="tile" style="background:linear-gradient(135deg,#2c7fae,#1e5f85)">
               <div class="no">07</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="m8 14 1.5 1.5L12 13"/></svg></div>
               <h3>礼厅排班</h3>
-              <div class="sub"><i>告别厅</i><i>守灵间</i><i>今日档期</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>告别厅</i><i>守灵间</i><i>今日档期</i></div>
             </div>
-            <div class="entry">
+            <div class="tile" style="background:linear-gradient(135deg,#9a6838,#71491f)">
               <div class="no">08</div>
+              <div class="ico"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
               <h3>火化排班</h3>
-              <div class="sub"><i>炉次安排</i><i>叫号进度</i></div>
-              <div class="go">→</div>
+              <div class="d"><i>炉次安排</i><i>叫号进度</i><i>预计等待</i></div>
             </div>
-            <div class="entry is-empty"></div>
           </div>
         </div>
 
         <div class="footbar">
-          <div class="cell"><span>服务热线</span><b class="hot">0571-8888 6600</b></div>
-          <div class="cell"><span>馆区地址</span><b>杭州市临平区安和路 18 号</b></div>
-          <div class="cell"><span>值守时间</span><b>24 小时 · 1F 服务台</b></div>
+          <div class="help">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a9 9 0 0 1 18 0"/><path d="M21 14v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2Z"/><path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/></svg>
+            呼叫工作人员
+          </div>
+          <div class="hot"><span>服务热线</span><b>0571-8888 6600</b></div>
+          <div class="dev"><b>读卡器 · 扫码器 · 打印机 就绪</b><br>本机编号 NH-A03 · 07:00–22:00</div>
         </div>
       </div>
     </div>
@@ -402,29 +357,38 @@
 </div>
 
 <div class="row">
-  <div class="item wide after">
-    <div class="cap"><b>方向 A</b><span>缴费确认 —— 内容页的排版逻辑</span><em>TYPE OVER CARD</em></div>
+  <div class="item after">
+    <div class="cap"><b>方向 V2</b><span>缴费确认 —— 步骤条与内页范式</span><em>GUIDED FLOW</em></div>
     <div class="box">
       <div class="frame pay">
-        <div class="topbar">
+        <div class="banner">
           <div class="brand">
             <div class="mark">宁</div>
-            <div class="txt"><b>宁和殡仪馆</b><span>综合自助服务终端 · NH-A03</span></div>
+            <div class="txt"><b>宁和殡仪馆</b><span>综合自助服务终端</span></div>
           </div>
-          <div class="clock"><span>12月6日 周日</span><b>09:39</b></div>
+          <div class="clock"><b>09:39</b><span>12月6日 星期日</span></div>
         </div>
 
-        <div class="main">
-          <div class="pagehead">
-            <div class="l">
-              <div class="k"><i></i>04 / 缴费确认</div>
-              <h1>核对费用</h1>
+        <div class="payhead">
+          <div class="steps">
+            <div class="st done">
+              <div class="n">✓</div>
+              <div class="t"><b>身份识别</b><span>刷身份证完成</span></div>
             </div>
-            <div class="steps">
-              <u>身份识别</u><u>查询业务</u><u class="on">核对缴费</u>
+            <div class="ln done"></div>
+            <div class="st on">
+              <div class="n">2</div>
+              <div class="t"><b>核对缴费</b><span>确认明细后支付</span></div>
+            </div>
+            <div class="ln"></div>
+            <div class="st">
+              <div class="n">3</div>
+              <div class="t"><b>扫码支付</b><span>凭条自动打印</span></div>
             </div>
           </div>
+        </div>
 
+        <div class="paymain">
           <div class="summary">
             <div class="l">
               <b>火化及告别服务</b>
@@ -437,54 +401,51 @@
           </div>
 
           <div class="feehead">
-            <b>收费明细 · 30 项</b>
+            <b>收费明细<i>30 项</i></b>
             <span>按原始顺序排列，可逐项核对</span>
           </div>
 
-          <div class="feedouble">
-            <div class="fcol">
-              <div class="frow"><span class="n">01</span><span class="p">遗体接运（市区）</span><span class="a">380.00</span></div>
-              <div class="frow"><span class="n">02</span><span class="p">遗体接运加班费</span><span class="a">120.00</span></div>
-              <div class="frow"><span class="n">03</span><span class="p">遗体消毒</span><span class="a">80.00</span></div>
-              <div class="frow"><span class="n">04</span><span class="p">遗体冷藏（3 日）</span><span class="a">180.00</span></div>
-              <div class="frow"><span class="n">05</span><span class="p">冷藏加班费</span><span class="a">80.00</span></div>
-              <div class="frow"><span class="n">06</span><span class="p">净身穿衣</span><span class="a">260.00</span></div>
-              <div class="frow"><span class="n">07</span><span class="p">遗体整容</span><span class="a">480.00</span></div>
-              <div class="frow"><span class="n">08</span><span class="p">遗体化妆</span><span class="a">320.00</span></div>
-              <div class="frow"><span class="n">09</span><span class="p">守灵间租用（2 日）</span><span class="a">800.00</span></div>
-              <div class="frow"><span class="n">10</span><span class="p">灵堂布置（标准）</span><span class="a">680.00</span></div>
-              <div class="frow"><span class="n">11</span><span class="p">告别厅租用（中厅）</span><span class="a">1,200.00</span></div>
-              <div class="frow"><span class="n">12</span><span class="p">追悼会司仪</span><span class="a">600.00</span></div>
-              <div class="frow"><span class="n">13</span><span class="p">哀乐播放</span><span class="a">120.00</span></div>
-              <div class="frow"><span class="n">14</span><span class="p">电子屏使用</span><span class="a">200.00</span></div>
-            </div>
-            <div class="fcol">
-              <div class="frow"><span class="n">15</span><span class="p">鲜花布置</span><span class="a">380.00</span></div>
-              <div class="frow"><span class="n">16</span><span class="p">花圈租用</span><span class="a">320.00</span></div>
-              <div class="frow"><span class="n">17</span><span class="p">挽联制作</span><span class="a">120.00</span></div>
-              <div class="frow"><span class="n">18</span><span class="p">遗像制作</span><span class="a">160.00</span></div>
-              <div class="frow"><span class="n">19</span><span class="p">讣告制作</span><span class="a">100.00</span></div>
-              <div class="frow"><span class="n">20</span><span class="p">火化费</span><span class="a">780.00</span></div>
-              <div class="frow"><span class="n">21</span><span class="p">火化加班费</span><span class="a">200.00</span></div>
-              <div class="frow"><span class="n">22</span><span class="p">骨灰盒（惠民）</span><span class="a">680.00</span></div>
-              <div class="frow"><span class="n">23</span><span class="p">骨灰盒刻字</span><span class="a">80.00</span></div>
-              <div class="frow"><span class="n">24</span><span class="p">骨灰寄存（1 年）</span><span class="a">240.00</span></div>
-              <div class="frow"><span class="n">25</span><span class="p">火化证工本费</span><span class="a">20.00</span></div>
-              <div class="frow"><span class="n">26</span><span class="p">礼仪引导</span><span class="a">150.00</span></div>
-              <div class="frow"><span class="n">27</span><span class="p">休息室使用</span><span class="a">200.00</span></div>
-              <div class="frow"><span class="n">28</span><span class="p">车辆停放</span><span class="a">30.00</span></div>
-            </div>
+          <div class="feelist">
+            <div class="frow"><span class="n">01</span><span class="p">遗体接运（市区）</span><span class="a"><i>¥</i>380.00</span></div>
+            <div class="frow"><span class="n">02</span><span class="p">遗体接运加班费</span><span class="a"><i>¥</i>120.00</span></div>
+            <div class="frow"><span class="n">03</span><span class="p">遗体消毒</span><span class="a"><i>¥</i>80.00</span></div>
+            <div class="frow"><span class="n">04</span><span class="p">遗体冷藏（3 日）</span><span class="a"><i>¥</i>180.00</span></div>
+            <div class="frow"><span class="n">05</span><span class="p">净身穿衣</span><span class="a"><i>¥</i>260.00</span></div>
+            <div class="frow"><span class="n">06</span><span class="p">遗体整容</span><span class="a"><i>¥</i>480.00</span></div>
+            <div class="frow"><span class="n">07</span><span class="p">遗体化妆</span><span class="a"><i>¥</i>320.00</span></div>
+            <div class="frow"><span class="n">08</span><span class="p">守灵间租用（2 日）</span><span class="a"><i>¥</i>800.00</span></div>
+            <div class="frow"><span class="n">09</span><span class="p">灵堂布置（标准）</span><span class="a"><i>¥</i>680.00</span></div>
+            <div class="frow"><span class="n">10</span><span class="p">告别厅租用（中厅）</span><span class="a"><i>¥</i>1,200.00</span></div>
+            <div class="frow"><span class="n">11</span><span class="p">追悼会司仪</span><span class="a"><i>¥</i>600.00</span></div>
+            <div class="frow"><span class="n">12</span><span class="p">哀乐播放</span><span class="a"><i>¥</i>120.00</span></div>
+            <div class="frow"><span class="n">13</span><span class="p">电子屏使用</span><span class="a"><i>¥</i>200.00</span></div>
+            <div class="frow"><span class="n">14</span><span class="p">鲜花布置</span><span class="a"><i>¥</i>380.00</span></div>
+            <div class="frow"><span class="n">15</span><span class="p">花圈租用</span><span class="a"><i>¥</i>320.00</span></div>
+            <div class="frow"><span class="n">16</span><span class="p">挽联制作</span><span class="a"><i>¥</i>120.00</span></div>
+            <div class="frow"><span class="n">17</span><span class="p">遗像制作</span><span class="a"><i>¥</i>160.00</span></div>
+            <div class="frow"><span class="n">18</span><span class="p">讣告制作</span><span class="a"><i>¥</i>100.00</span></div>
+            <div class="frow"><span class="n">19</span><span class="p">礼仪引导</span><span class="a"><i>¥</i>150.00</span></div>
+            <div class="frow"><span class="n">20</span><span class="p">休息室使用</span><span class="a"><i>¥</i>200.00</span></div>
+            <div class="frow"><span class="n">21</span><span class="p">车辆停放</span><span class="a"><i>¥</i>30.00</span></div>
+            <div class="frow"><span class="n">22</span><span class="p">纸棺</span><span class="a"><i>¥</i>260.00</span></div>
+            <div class="frow"><span class="n">23</span><span class="p">火化费</span><span class="a"><i>¥</i>780.00</span></div>
+            <div class="frow"><span class="n">24</span><span class="p">火化加班费</span><span class="a"><i>¥</i>200.00</span></div>
+            <div class="frow"><span class="n">25</span><span class="p">骨灰盒（惠民）</span><span class="a"><i>¥</i>680.00</span></div>
+            <div class="frow"><span class="n">26</span><span class="p">骨灰盒刻字</span><span class="a"><i>¥</i>80.00</span></div>
+            <div class="frow"><span class="n">27</span><span class="p">骨灰寄存（1 年）</span><span class="a"><i>¥</i>240.00</span></div>
+            <div class="frow"><span class="n">28</span><span class="p">火化证工本费</span><span class="a"><i>¥</i>20.00</span></div>
+            <div class="frow"><span class="n">29</span><span class="p">消毒防护用品</span><span class="a"><i>¥</i>45.00</span></div>
+            <div class="frow"><span class="n">30</span><span class="p">焚烧纸品</span><span class="a"><i>¥</i>60.00</span></div>
           </div>
         </div>
 
         <div class="settle">
           <div class="ways">
-            <u class="on">微信支付</u>
-            <u>支付宝</u>
-            <u style="border-color:transparent;color:#8a7f70">已减免 ¥1,740.00</u>
+            <div class="w on"><i class="dot"></i>微信支付</div>
+            <div class="w"><i class="dot"></i>支付宝</div>
           </div>
-          <div class="sum">
-            <div class="amt"><span>实际应缴</span><b>¥ 7,380.00</b></div>
+          <div class="r">
+            <div class="amt"><span>已减免 ¥1,740.00 · 实际应缴</span><b>¥ 7,380.00</b></div>
             <div class="btn">确认支付</div>
           </div>
         </div>
@@ -494,68 +455,42 @@
 </div>
 
 <div class="rules">
-  <h2>改动的是什么</h2>
+  <h2>与上一版（墨与纸）相比改了什么</h2>
   <div class="grid2">
     <div class="g">
-      <h4>01 / 色彩：从四个冷色收成三个</h4>
+      <h4><i>01</i>底色回到浅色，品牌色回到蓝</h4>
       <div class="swatches">
-        <div class="sw"><i style="background:#f4f1eb"></i><b>纸白 #F4F1EB</b></div>
-        <div class="sw"><i style="background:#101e2c"></i><b>墨 #101E2C</b></div>
-        <div class="sw"><i style="background:#a5713f"></i><b>赭 #A5713F</b></div>
-        <div class="sw"><i style="background:#dcd5c8"></i><b>界 #DCD5C8</b></div>
+        <div class="sw"><i style="background:#f3f5f9;border:1px solid #e2e6ee"></i><b>底 #F3F5F9</b></div>
+        <div class="sw"><i style="background:#2447e6"></i><b>主 #2447E6</b></div>
+        <div class="sw"><i style="background:#12a181"></i><b>辅 #12A181</b></div>
+        <div class="sw"><i style="background:#121c40"></i><b>深 #121C40</b></div>
       </div>
-      <p>现在同时存在藏蓝、青绿、冷灰蓝底、白卡四种冷色，彼此削弱；两个大色块面积又接近 7:5，互相抢权。</p>
-      <p>改法是：纸白做底、墨做重量、赭做<strong>唯一</strong>的信号色（只出现在按钮、当前态、步骤点、金额），界色负责 1px 分隔。面积比约 80 : 15 : 5。</p>
-      <p>底色从冷灰蓝换成带暖调的纸色，是「宣纸与石面」而不是「后台系统」。</p>
+      <p>医院 / 政务自助机几乎全部是<strong>浅底 + 单一品牌色</strong>。纸白 + 宋体确实太像印刷品，与触摸设备气质不符。底色改回浅冷灰，主色延续现有的靛蓝，只是收敛了用法。</p>
     </div>
     <div class="g">
-      <h4>02 / 尺度：制造三级落差</h4>
-      <div class="scale-row"><span>锚点</span><b style="font-size:34px">业务查询</b><em>112</em></div>
-      <div class="scale-row"><span>标题</span><b style="font-size:22px">核对费用</b><em>54</em></div>
-      <div class="scale-row"><span>正文</span><b style="font-size:15px">凭身份证查询待缴费用</b><em>20</em></div>
-      <div class="scale-row"><span>辅助</span><b style="font-size:11px;letter-spacing:.14em">01 / 业务办理</b><em>12</em></div>
-      <p>现在全站字号挤在 19–32px，差不到两倍，一眼看过去全是「中间调」，没有落点。手机靠滚动建立焦点，大屏只能靠<strong>静态构图的对比</strong>。</p>
-      <p>规则：每页只允许一个 90px 以上的锚点（首页标题、实付金额、当前叫号），其余全部退到 20px 以下。</p>
+      <h4><i>02</i>彩色磁贴：自助机的功能语汇</h4>
+      <p>医院机的核心识别度来自<strong>磁贴</strong>：每个功能一个色块 + 白色图标 + 大字标题。全部用蓝系同色相的深浅变化 + 青绿（商品）与赭棕（火化）两个点缀，既保住自助机的识别度，又不失殡仪馆的庄重。</p>
+      <p>磁贴之间是「分区感、连续色块、错落布局」——正好满足当初需求文档对首页的要求。</p>
     </div>
     <div class="g">
-      <h4>03 / 材质：删掉不传递信息的装饰</h4>
-      <p>网格背景、三处光斑、扫描线、四角取景框、卡片 L 角标、右上角 01–08 编号、右下斜箭头——这七样都不承载信息，只是把页面推向「监控大屏」。</p>
-      <p>卡片不再用大投影，改用 1px 极淡描边 + 纸色底：远看边界分明，近看安静。圆角从 16–20px 收到 2px 与 0，直角更稳，也更像设备而不是 App。</p>
-      <p>中文标题改用宋体，与黑体正文形成「题跋与正文」的关系，这是最便宜也最有效的质感来源。</p>
+      <h4><i>03</i>步骤条常驻，一屏一任务</h4>
+      <p>内页顶部加 <strong>1-2-3 步骤条</strong>（已完成✓ / 当前高亮 / 待办灰），让任何年龄的用户都知道自己走到哪一步、还剩几步——这是所有医院自助机的标配，也是当前版本完全缺失的。</p>
+      <p>卡片圆角回到 14–22px（触摸设备的圆角尺度），去掉网格、光斑、扫描线、取景框这些装饰。</p>
     </div>
     <div class="g">
-      <h4>04 / 科技感：换一种表达方式</h4>
-      <p>「科技感」不来自发光。真正让人相信这是一台专业设备的是：等宽数字（tabular-nums）、精确到 1px 的对齐、铭牌式标注（SELF-SERVICE TERMINAL / NH-A03）、克制的取景框，以及机场时刻表式的数据排版。</p>
-      <p>这些在任何光照条件下都成立；发光网格只在暗环境成立，白天在明亮大厅里反而发灰。</p>
-    </div>
-  </div>
-
-  <h2 style="margin-top:64px">落地顺序</h2>
-  <div class="plan">
-    <div class="pl">
-      <b>P0</b><span>0.5 天</span>
-      <p>删七样装饰 · 圆角收到 2px · 投影换 1px 描边 · 色板收敛为纸/墨/赭 · 建立三级字号变量</p>
-      <em>立刻改变「廉价感」，不动结构，风险最低</em>
-    </div>
-    <div class="pl">
-      <b>P1</b><span>1.5 天</span>
-      <p>首页重排 · 业务列表（左身份栏 + 右列表）· 缴费确认（墨色摘要与结算）· 选购清单（去表头、行高 200）· 扫码页（二维码 620 + 右侧竖排信息）</p>
-      <em>解决「空盒子」与「上下割裂」，这是当前最刺眼的四页</em>
-    </div>
-    <div class="pl">
-      <b>P2</b><span>2 天</span>
-      <p>商品插画换单色剪影 · 首页图标体系去掉或改排版 · 中文可变字重自托管 · 排班页改时刻表语言</p>
-      <em>解决「矢量占位图」带来的 demo 感</em>
+      <h4><i>04</i>底部固定「求助 + 热线 + 设备」</h4>
+      <p>医院机的底部固定带是「呼叫护士 / 服务热线」。<strong>「呼叫工作人员」</strong>是自助机的安全网，比现在藏在页面角落的人工服务更显眼，也不占用 8 个功能入口的名额。</p>
+      <p>设备就绪状态移到底部，读卡器 / 扫码器 / 打印机一眼可见，用户在刷卡前就知道机器能不能用。</p>
     </div>
   </div>
 </div>
+
 <script>
   function fit() {
     document.querySelectorAll('.box').forEach(function (box) {
       const frame = box.querySelector('.frame');
       if (!frame) return;
-      const s = box.clientWidth / 1080;
-      frame.style.transform = 'scale(' + s + ')';
+      frame.style.transform = 'scale(' + (box.clientWidth / 1080) + ')';
     });
   }
   window.addEventListener('resize', fit);

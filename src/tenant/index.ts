@@ -116,5 +116,16 @@ export function switchTenant(id: string): void {
   applyTenant(resolveTenant(id))
 }
 
+/** 运行时切换单个功能开关（演示控制台用），不影响主题 */
+export function setFeature<K extends keyof Tenant['features']>(key: K, value: boolean): void {
+  const current = tenant.value
+  if (current.features[key] === value)
+    return
+  tenant.value = {
+    ...current,
+    features: { ...current.features, [key]: value },
+  }
+}
+
 export type { Tenant, TenantPreset, TenantTheme }
 export { CHANNEL_LABEL } from './types'

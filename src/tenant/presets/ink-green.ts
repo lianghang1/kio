@@ -25,4 +25,11 @@ export const inkGreenPreset: TenantPreset = {
     success: '#1f6f52',
     successSoft: '#e4f0e9',
   },
+  /** 该馆未开放火化炉次公示，首页只出现「礼厅排班」 */
+  features: {
+    invoice: true,
+    mall: true,
+    hallSchedule: true,
+    cremationSchedule: false,
+  },
 }

@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import { customAlphabet } from 'nanoid'
 import { businessSummaries, findBusiness, invoices, products } from './db'
 import { demo, DRIFT_PRICES, SOLD_OUT_DEMO_ID } from './demo'
+import { cremationScheduleBoard, hallScheduleBoard } from './schedule'
 
 const digits = customAlphabet('0123456789', 6)
 const tradeDigits = customAlphabet('0123456789', 12)
@@ -245,6 +246,15 @@ export const mockAdapter: AxiosAdapter = async (config) => {
     if (!invoice)
       return respond(config, envelope(null, 404, '未找到该发票'), 404)
     return respond(config, envelope(invoice))
+  }
+
+  // 排班公示
+  if (path === '/schedule/hall' && method === 'get') {
+    return respond(config, envelope(hallScheduleBoard(query.get('date') || dayjs().format('YYYY-MM-DD'))))
+  }
+
+  if (path === '/schedule/cremation' && method === 'get') {
+    return respond(config, envelope(cremationScheduleBoard(query.get('date') || dayjs().format('YYYY-MM-DD'))))
   }
 
   // 商城

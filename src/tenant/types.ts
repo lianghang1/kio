@@ -52,9 +52,14 @@ export interface Tenant {
     /** 即将超时的提示时长（秒） */
     warnSeconds: number
   }
+  /** 功能开关：不同馆上线能力不同，首页入口据此增删 */
   features: {
     invoice: boolean
     mall: boolean
+    /** 礼厅排班公示：部分馆未开放档期数据 */
+    hallSchedule: boolean
+    /** 火化排班公示：部分馆未开放炉次数据 */
+    cremationSchedule: boolean
   }
 }
 

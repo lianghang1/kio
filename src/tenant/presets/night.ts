@@ -26,4 +26,10 @@ export const nightPreset: TenantPreset = {
     successSoft: '#102a24',
     warn: '#d0a05a',
   },
+  features: {
+    invoice: true,
+    mall: true,
+    hallSchedule: true,
+    cremationSchedule: true,
+  },
 }

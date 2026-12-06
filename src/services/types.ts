@@ -213,3 +213,54 @@ export interface Identity {
   verifiedAt: number
   holder?: string
 }
+
+/** 排班时段状态：使用中 / 已预约 / 空闲 / 已结束 / 检修 */
+export type SlotState = 'busy' | 'booked' | 'free' | 'done' | 'maintain'
+
+export interface ScheduleColumn {
+  id: string
+  label: string
+  sub?: string
+}
+
+export interface ScheduleSlot {
+  id: string
+  state: SlotState
+  /** 状态文字，如「使用中」「待火化」 */
+  label: string
+  /** 补充说明，仅使用脱敏信息，不含家属姓名 */
+  note?: string
+  /** 进行中的完成度 0–1，用于时段块底部的进度条 */
+  progress?: number
+}
+
+export interface ScheduleRow {
+  id: string
+  name: string
+  meta: string
+  slots: ScheduleSlot[]
+}
+
+export interface ScheduleSummaryItem {
+  label: string
+  value: string
+  unit?: string
+  tone?: 'brand' | 'accent' | 'warn' | 'muted'
+}
+
+/** 排班公示数据：礼厅与火化炉共用同一套结构 */
+export interface ScheduleBoard {
+  date: string
+  dateLabel: string
+  updatedAt: string
+  summary: ScheduleSummaryItem[]
+  columns: ScheduleColumn[]
+  rows: ScheduleRow[]
+  /** 当前叫号（仅火化排班返回） */
+  queue?: {
+    current: string
+    waiting: number
+    estimateMinutes: number
+    note: string
+  }
+}

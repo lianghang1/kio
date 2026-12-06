@@ -6,7 +6,7 @@ import { useDemoConsole } from '@/composables/useDemoConsole'
 import { simulateDevice } from '@/composables/useIdentitySim'
 import { demo, resetDemo } from '@/mock/demo'
 import { useTerminalStore } from '@/stores/terminal'
-import { switchTenant, tenant, TENANT_OPTIONS } from '@/tenant'
+import { setFeature, switchTenant, tenant, TENANT_OPTIONS } from '@/tenant'
 import { feedback } from '@/ui/feedback'
 
 const { open } = useDemoConsole()
@@ -189,6 +189,27 @@ function triggerIdle() {
                 <SwitchThumb class="switch-thumb" />
               </SwitchRoot>
             </div>
+          </section>
+
+          <section class="demo-section">
+            <div class="demo-label">
+              功能入口 <span>按馆配置，关闭后首页不出现该入口</span>
+            </div>
+            <div class="demo-row">
+              <span class="demo-key">礼厅排班</span>
+              <SwitchRoot :model-value="tenant.features.hallSchedule" class="switch" @update:model-value="(v: boolean) => setFeature('hallSchedule', v)">
+                <SwitchThumb class="switch-thumb" />
+              </SwitchRoot>
+            </div>
+            <div class="demo-row">
+              <span class="demo-key">火化排班</span>
+              <SwitchRoot :model-value="tenant.features.cremationSchedule" class="switch" @update:model-value="(v: boolean) => setFeature('cremationSchedule', v)">
+                <SwitchThumb class="switch-thumb" />
+              </SwitchRoot>
+            </div>
+            <p class="demo-hint">
+              关闭后入口从首页移除；直接访问 /schedule/hall 或 /schedule/cremation 会显示「本馆未开通」。
+            </p>
           </section>
 
           <section class="demo-section">
@@ -399,6 +420,13 @@ function triggerIdle() {
   color: var(--t-brand);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.demo-hint {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--t-muted);
 }
 
 .demo-foot {

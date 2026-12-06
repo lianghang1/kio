@@ -108,6 +108,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/schedule/cremation': RouteRecordInfo<
+      '/schedule/cremation',
+      '/schedule/cremation',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/schedule/hall': RouteRecordInfo<
+      '/schedule/hall',
+      '/schedule/hall',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/selection': RouteRecordInfo<
       '/selection',
       '/selection',
@@ -218,6 +232,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/pay/result.vue': {
       routes:
         | '/pay/result'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/schedule/cremation.vue': {
+      routes:
+        | '/schedule/cremation'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/schedule/hall.vue': {
+      routes:
+        | '/schedule/hall'
       views:
         | never
       pathParamNames:

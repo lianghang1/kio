@@ -8,6 +8,7 @@ import type {
   PayState,
   PrintResult,
   Product,
+  ScheduleBoard,
 } from './types'
 import { http } from '@/http'
 
@@ -114,6 +115,16 @@ export const invoicePrintApi = {
 export const staffApi = {
   call() {
     return http.Post<{ ok: boolean }>('/staff/call', {}, silent)
+  },
+}
+
+/** 排班公示：礼厅与火化炉共用同一套数据结构 */
+export const scheduleApi = {
+  hall(date: string) {
+    return http.Get<ScheduleBoard>(`/schedule/hall?date=${encodeURIComponent(date)}`)
+  },
+  cremation(date: string) {
+    return http.Get<ScheduleBoard>(`/schedule/cremation?date=${encodeURIComponent(date)}`)
   },
 }
 

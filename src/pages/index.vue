@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { tenant } from '@/tenant'
 
@@ -6,40 +7,27 @@ const router = useRouter()
 
 const infoTiles = [
   {
-    area: 'progress',
-    index: '04',
-    title: '业务进度查询',
-    desc: '凭业务单号查询办理进度',
-    icon: 'i-lucide:route',
-    to: '/info/progress',
-  },
-  {
     area: 'invoice',
-    index: '05',
+    index: '03',
+    span: 7,
     title: '电子发票',
-    desc: '查看与打印',
+    desc: '查询并打印发票版式',
     icon: 'i-lucide:receipt-text',
     to: '/verify?target=invoice',
   },
   {
     area: 'pricing',
-    index: '06',
+    index: '04',
+    span: 5,
     title: '收费公示',
-    desc: '服务收费项目与标准',
+    desc: '服务项目与收费标准',
     icon: 'i-lucide:table-2',
     to: '/info/pricing',
   },
   {
-    area: 'services',
-    index: '07',
-    title: '服务项目',
-    desc: '馆内服务内容一览',
-    icon: 'i-lucide:layers',
-    to: '/info/services',
-  },
-  {
     area: 'guide',
-    index: '08',
+    index: '05',
+    span: 5,
     title: '办事指南',
     desc: '办理流程与所需材料',
     icon: 'i-lucide:book-open',
@@ -47,21 +35,110 @@ const infoTiles = [
   },
   {
     area: 'about',
-    index: '09',
-    title: '服务介绍',
-    desc: '馆区与服务能力',
-    icon: 'i-lucide:info',
+    index: '06',
+    span: 7,
+    title: '单位介绍',
+    desc: '馆区分布与服务承诺',
+    icon: 'i-lucide:building-2',
     to: '/info/about',
   },
-  {
-    area: 'policy',
-    index: '10',
-    title: '政策法规',
-    desc: '殡葬管理规定',
-    icon: 'i-lucide:scale',
-    to: '/info/policy',
-  },
 ]
+
+/** 排班入口按馆配置出现：没有档期数据的馆不显示该入口 */
+const scheduleTiles = computed(() => {
+  const list: Array<{
+    area: string
+    index: string
+    title: string
+    desc: string
+    icon: string
+    to: string
+    lanes: Array<{ name: string, from: number, to: number, state: string, time: string }>
+  }> = []
+
+  if (tenant.value.features.hallSchedule) {
+    list.push({
+      area: 'hall',
+      index: '07',
+      title: '礼厅排班',
+      desc: '告别厅与守灵间当日档期',
+      icon: 'i-lucide:calendar-range',
+      to: '/schedule/hall',
+      lanes: [
+        {
+          name: '松鹤厅',
+          from: 9,
+          to: 11,
+          state: 'busy',
+          time: '09:00–11:00',
+        },
+        {
+          name: '安宁厅',
+          from: 10,
+          to: 12,
+          state: 'booked',
+          time: '10:00–12:00',
+        },
+        {
+          name: '追思厅',
+          from: 13,
+          to: 15,
+          state: 'busy',
+          time: '13:00–15:00',
+        },
+      ],
+    })
+  }
+
+  if (tenant.value.features.cremationSchedule) {
+    list.push({
+      area: 'cremation',
+      index: '08',
+      title: '火化排班',
+      desc: '炉次安排与当前叫号进度',
+      icon: 'i-lucide:flame',
+      to: '/schedule/cremation',
+      lanes: [
+        {
+          name: '1# 炉',
+          from: 8,
+          to: 10,
+          state: 'busy',
+          time: '08:00–10:00',
+        },
+        {
+          name: '2# 炉',
+          from: 10,
+          to: 12,
+          state: 'busy',
+          time: '10:00–12:00',
+        },
+        {
+          name: '3# 炉',
+          from: 13,
+          to: 15,
+          state: 'booked',
+          time: '13:00–15:00',
+        },
+      ],
+    })
+  }
+
+  return list
+})
+
+const scheduleSpan = computed(() => (scheduleTiles.value.length === 1
+  ? 12
+  : 6))
+
+function laneStyle(lane: { from: number, to: number }) {
+  const from = 8
+  const span = 9
+  return {
+    left: `${((lane.from - from) / span) * 100}%`,
+    width: `${((lane.to - lane.from) / span) * 100}%`,
+  }
+}
 
 function go(path: string) {
   router.push(path)
@@ -70,161 +147,208 @@ function go(path: string) {
 
 <template>
   <div class="home">
-    <div class="home-grid">
+    <div class="home-flow">
       <!-- 主入口：业务查询与缴费 -->
-      <button type="button" class="entry hero tap-scale" @click="go('/verify?target=business')">
-        <span class="hero-mesh" aria-hidden="true" />
-        <span class="scan-beam" aria-hidden="true" />
+      <section class="top">
+        <button type="button" class="entry hero tap-scale" @click="go('/verify?target=business')">
+          <span class="hero-mesh" aria-hidden="true" />
+          <span class="scan-beam" aria-hidden="true" />
 
-        <svg class="hero-art" viewBox="0 0 575 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="ring-fade" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#7fe4fa" stop-opacity="0" />
-              <stop offset="36%" stop-color="#7fe4fa" stop-opacity="0.5" />
-              <stop offset="100%" stop-color="#7fe4fa" stop-opacity="0.06" />
-            </linearGradient>
-            <radialGradient id="core-glow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0%" stop-color="#7fe4fa" stop-opacity="0.3" />
-              <stop offset="100%" stop-color="#7fe4fa" stop-opacity="0" />
-            </radialGradient>
-          </defs>
+          <svg class="hero-art" viewBox="0 0 575 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="ring-fade" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7fe4fa" stop-opacity="0" />
+                <stop offset="36%" stop-color="#7fe4fa" stop-opacity="0.5" />
+                <stop offset="100%" stop-color="#7fe4fa" stop-opacity="0.06" />
+              </linearGradient>
+              <radialGradient id="core-glow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0%" stop-color="#7fe4fa" stop-opacity="0.3" />
+                <stop offset="100%" stop-color="#7fe4fa" stop-opacity="0" />
+              </radialGradient>
+            </defs>
 
-          <circle cx="575" cy="740" r="260" fill="url(#core-glow)" />
+            <circle cx="575" cy="720" r="260" fill="url(#core-glow)" />
 
-          <g transform="translate(575 740)">
-            <circle r="150" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.7" />
-            <circle r="230" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.9" />
-            <circle r="310" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.75" />
-            <circle r="390" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.5" />
+            <g transform="translate(575 720)">
+              <circle r="150" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.7" />
+              <circle r="230" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.9" />
+              <circle r="310" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.75" />
+              <circle r="390" fill="none" stroke="url(#ring-fade)" stroke-width="1" opacity="0.5" />
 
-            <g class="ticks">
-              <line
-                v-for="n in 90"
-                :key="n"
-                :class="{ 'is-major': n % 5 === 0 }"
-                y1="-390"
-                :y2="n % 5 === 0 ? -408 : -398"
-                :transform="`rotate(${n * 4})`"
-              />
+              <g class="ticks">
+                <line
+                  v-for="n in 90"
+                  :key="n"
+                  :class="{ 'is-major': n % 5 === 0 }"
+                  y1="-390"
+                  :y2="n % 5 === 0 ? -408 : -398"
+                  :transform="`rotate(${n * 4})`"
+                />
+              </g>
+
+              <circle r="96" fill="none" stroke="#7fe4fa" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="2 12" />
             </g>
+          </svg>
 
-            <circle r="96" fill="none" stroke="#7fe4fa" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="2 12" />
-          </g>
-        </svg>
-
-        <span class="hero-kicker">01 — 业务办理</span>
-        <h1 class="hero-title">
-          业务查询<br>与缴费
-        </h1>
-        <p class="hero-desc">
-          凭身份证查询待缴费用，核对明细后现场完成支付。
-        </p>
-        <div class="hero-channels">
-          <span>身份证读卡</span>
-          <i />
-          <span>扫码识别</span>
-          <i />
-          <span>手工输入</span>
-        </div>
-
-        <div class="hero-meta">
-          <div class="hero-flow">
-            <span class="flow-step"><i>01</i>身份核验</span>
-            <span class="flow-line" />
-            <span class="flow-step"><i>02</i>明细核对</span>
-            <span class="flow-line" />
-            <span class="flow-step"><i>03</i>扫码支付</span>
+          <span class="hero-kicker">01 — 业务办理</span>
+          <h1 class="hero-title">
+            业务查询<br>与缴费
+          </h1>
+          <p class="hero-desc">
+            凭身份证查询待缴费用，核对明细后现场完成支付。
+          </p>
+          <div class="hero-channels">
+            <span>身份证读卡</span>
+            <i />
+            <span>扫码识别</span>
+            <i />
+            <span>手工输入</span>
           </div>
 
-          <div class="hero-devices">
-            <span class="device"><i class="device-dot" />读卡器就绪</span>
-            <span class="device"><i class="device-dot" />扫码器就绪</span>
-            <span class="device"><i class="device-dot" />凭条打印机就绪</span>
+          <div class="hero-meta">
+            <div class="hero-flow">
+              <span class="flow-step"><i>01</i>身份核验</span>
+              <span class="flow-line" />
+              <span class="flow-step"><i>02</i>明细核对</span>
+              <span class="flow-line" />
+              <span class="flow-step"><i>03</i>扫码支付</span>
+            </div>
+
+            <div class="hero-cta">
+              <span class="cta-label">开始查询</span>
+              <span class="cta-arrow">
+                <span class="i-lucide:arrow-right text-[24px]" />
+              </span>
+            </div>
           </div>
-        </div>
+        </button>
 
-        <div class="hero-cta">
-          <span class="cta-label">开始查询</span>
-          <span class="cta-arrow">
-            <span class="i-lucide:arrow-right text-[24px]" />
-          </span>
-        </div>
-      </button>
-
-      <!-- 右侧：商品服务 + 预约办理 -->
-      <div class="col-right">
+        <!-- 商品服务：与主入口等高的整幅色块 -->
         <button type="button" class="entry mall tap-scale" @click="go('/mall')">
+          <span class="mall-mesh" aria-hidden="true" />
           <span class="hero-kicker is-light">02 — 商品与服务</span>
-          <span class="i-lucide:shopping-bag mall-icon" />
-          <span class="mall-title">商品服务</span>
-          <span class="mall-desc">鲜花、寿衣、殡葬用品现场选购</span>
+
+          <span class="mall-head">
+            <span class="mall-icon">
+              <span class="i-lucide:shopping-bag text-[34px]" />
+            </span>
+            <span class="mall-title">商品服务</span>
+          </span>
+
+          <span class="mall-desc">
+            鲜花、寿衣、殡葬用品现场选购，扫码支付后至服务台提货。
+          </span>
+
+          <span class="mall-cats">
+            <i>鲜花花圈</i>
+            <i>寿衣寿被</i>
+            <i>骨灰盒</i>
+            <i>祭祀用品</i>
+          </span>
+
+          <span class="mall-foot">
+            <span class="mall-foot-label">进入选购</span>
+            <span class="mall-foot-arrow">
+              <span class="i-lucide:arrow-right text-[22px]" />
+            </span>
+          </span>
+
           <span class="mall-shelves" aria-hidden="true">
-            <i /><i /><i /><i />
-          </span>
-          <span class="entry-arrow is-light">
-            <span class="i-lucide:arrow-up-right text-[24px]" />
+            <i /><i /><i /><i /><i />
           </span>
         </button>
+      </section>
 
-        <button type="button" class="entry appoint tap-scale" @click="go('/info/appointment')">
-          <span class="kicker">03 — 到馆预约</span>
-          <span class="appoint-icon">
-            <span class="i-lucide:calendar-check text-[30px]" />
+      <!-- 功能入口：信息类 + 排班类 -->
+      <section class="tiles" :class="{ 'has-schedule': scheduleTiles.length > 0 }">
+        <button
+          v-for="tile in infoTiles"
+          :key="tile.area"
+          type="button"
+          class="entry tile tap-scale"
+          :class="`area-${tile.area}`"
+          :style="{ gridColumn: `span ${tile.span}` }"
+          @click="go(tile.to)"
+        >
+          <span class="tile-top">
+            <span class="tile-icon">
+              <span :class="tile.icon" class="text-[28px]" />
+            </span>
+            <span class="tile-index">{{ tile.index }}</span>
           </span>
-          <span class="appoint-title">预约办理</span>
-          <span class="appoint-desc">告别厅、守灵间与仪式时段预约</span>
+
+          <span class="tile-body">
+            <span class="tile-title">{{ tile.title }}</span>
+            <span class="tile-desc">{{ tile.desc }}</span>
+          </span>
+
+          <span v-if="tile.area !== 'pricing'" :class="tile.icon" class="tile-ghost" aria-hidden="true" />
+          <span v-else class="pricing-rows" aria-hidden="true">
+            <i /><i /><i />
+          </span>
+
           <span class="entry-arrow">
-            <span class="i-lucide:arrow-up-right text-[24px]" />
+            <span class="i-lucide:arrow-up-right text-[22px]" />
           </span>
         </button>
-      </div>
 
-      <!-- 信息类入口 -->
-      <button
-        v-for="tile in infoTiles"
-        :key="tile.area"
-        type="button"
-        class="entry tile tap-scale"
-        :class="`area-${tile.area}`"
-        @click="go(tile.to)"
-      >
-        <span class="tile-top">
-          <span class="tile-icon">
-            <span :class="tile.icon" class="text-[28px]" />
+        <button
+          v-for="tile in scheduleTiles"
+          :key="tile.area"
+          type="button"
+          class="entry tile schedule-tile tap-scale"
+          :class="[`area-${tile.area}`, { 'is-full': scheduleSpan === 12 }]"
+          :style="{ gridColumn: `span ${scheduleSpan}` }"
+          @click="go(tile.to)"
+        >
+          <span class="tile-top">
+            <span class="tile-icon is-sm">
+              <span :class="tile.icon" class="text-[24px]" />
+            </span>
+            <span class="tile-index">{{ tile.index }}</span>
           </span>
-          <span class="tile-index">{{ tile.index }}</span>
-        </span>
-        <span class="tile-body">
-          <span class="tile-title">{{ tile.title }}</span>
-          <span class="tile-desc">{{ tile.desc }}</span>
-        </span>
-        <span v-if="tile.area !== 'pricing'" :class="tile.icon" class="tile-ghost" aria-hidden="true" />
-        <span v-if="tile.area === 'pricing'" class="pricing-rows" aria-hidden="true">
-          <i /><i /><i />
-        </span>
-        <span class="entry-arrow">
-          <span class="i-lucide:arrow-up-right text-[22px]" />
-        </span>
-      </button>
 
-      <!-- 人工服务 -->
-      <button type="button" class="entry staff tap-scale" @click="go('/info/staff')">
-        <span class="staff-left">
-          <span class="staff-icon">
-            <span class="i-lucide:headset text-[34px]" />
+          <span class="tile-body is-schedule">
+            <span class="schedule-copy">
+              <span class="tile-title">{{ tile.title }}</span>
+              <span class="tile-desc">{{ tile.desc }}</span>
+            </span>
+
+            <span class="mini-board">
+              <span v-for="lane in tile.lanes" :key="lane.name" class="lane">
+                <b>{{ lane.name }}</b>
+                <i class="track">
+                  <em :class="`is-${lane.state}`" :style="laneStyle(lane)" />
+                </i>
+                <u class="tnum">{{ lane.time }}</u>
+              </span>
+            </span>
           </span>
-          <span>
-            <span class="staff-kicker">11 — 现场协助</span>
-            <span class="staff-title">人工服务</span>
-            <span class="staff-desc">操作遇到困难时，可呼叫现场工作人员协助办理</span>
+
+          <span class="entry-arrow">
+            <span class="i-lucide:arrow-up-right text-[22px]" />
           </span>
-        </span>
-        <span class="staff-right">
-          <span class="staff-hotline-label">服务热线</span>
-          <span class="staff-hotline tnum">{{ tenant.hotline }}</span>
-          <span class="staff-time">{{ tenant.hotlineTime }}</span>
-        </span>
-      </button>
+        </button>
+      </section>
+
+      <!-- 终端状态条：设备就绪 + 服务热线 -->
+      <footer class="statusbar">
+        <div class="status-left">
+          <span class="status-badge">
+            <i class="status-live" />终端就绪
+          </span>
+          <span class="status-divider" />
+          <span class="dev"><i />身份证读卡器</span>
+          <span class="dev"><i />扫码器</span>
+          <span class="dev"><i />凭条打印机</span>
+        </div>
+
+        <div class="status-right">
+          <span class="hotline-label">服务热线</span>
+          <span class="hotline tnum">{{ tenant.hotline }}</span>
+          <span class="hotline-time">{{ tenant.hotlineTime }} · 1F 服务台</span>
+        </div>
+      </footer>
     </div>
   </div>
 </template>
@@ -235,12 +359,19 @@ function go(path: string) {
   padding: 24px 40px 36px;
 }
 
-.home-grid {
+.home-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+}
+
+.top {
   display: grid;
+  flex: none;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: 740px 320px 280px 340px;
-  gap: 24px 20px;
-  height: 1752px;
+  gap: 20px;
+  height: 720px;
 }
 
 /* ---------- 卡片基础：玻璃面 + 内高光 + 仪器角标 ---------- */
@@ -291,7 +422,6 @@ function go(path: string) {
 
 /* ---------- 主入口 ---------- */
 .hero {
-  grid-row: 1;
   grid-column: 1 / 8;
   justify-content: flex-start;
   padding: 44px 40px 36px;
@@ -434,7 +564,7 @@ function go(path: string) {
   }
 }
 
-/* 底部信息区整体吸底，中间空段留给仪表弧 */
+/* 底部信息区吸底，中间空段留给仪表弧 */
 .hero-meta {
   position: relative;
   width: 100%;
@@ -446,62 +576,6 @@ function go(path: string) {
   display: flex;
   gap: 12px;
   align-items: center;
-}
-
-.devices {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.hero-devices {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.device {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  height: 34px;
-  padding: 0 12px;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.62);
-  white-space: nowrap;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
-  backdrop-filter: blur(4px);
-}
-
-.device-dot {
-  width: 6px;
-  height: 6px;
-  background: #4ad6a8;
-  border-radius: 50%;
-  box-shadow: 0 0 8px rgba(74, 214, 168, 0.85);
-  animation: device-blink 3.2s ease-in-out infinite;
-}
-
-.device:nth-child(2) .device-dot {
-  animation-delay: 0.6s;
-}
-
-.device:nth-child(3) .device-dot {
-  animation-delay: 1.2s;
-}
-
-@keyframes device-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.4;
-  }
 }
 
 .flow-step {
@@ -590,24 +664,16 @@ function go(path: string) {
   background: linear-gradient(180deg, #f6fbfe 0%, #e2eef7 100%);
 }
 
-/* ---------- 右侧两入口 ---------- */
-.col-right {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  grid-row: 1;
-  grid-column: 8 / 13;
-}
-
+/* ---------- 商品服务 ---------- */
 .mall {
-  flex: 1;
-  padding: 34px 32px;
+  grid-column: 8 / 13;
+  padding: 34px 32px 30px;
   color: #fff;
-  /* 网格 + 双光斑 + 墨绿渐变，四层叠出纵深 */
+  /* 网格 + 光斑 + 墨绿渐变，四层叠出纵深 */
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    radial-gradient(78% 66% at 98% 2%, color-mix(in srgb, var(--t-cyan) 20%, transparent) 0%, transparent 58%),
+    radial-gradient(78% 56% at 98% 0%, color-mix(in srgb, var(--t-cyan) 20%, transparent) 0%, transparent 58%),
     linear-gradient(
       158deg,
       color-mix(in srgb, var(--t-mall) 82%, var(--t-brand-deep)) 0%,
@@ -622,109 +688,175 @@ function go(path: string) {
   &::before {
     border-color: rgba(255, 255, 255, 0.62);
   }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(114deg, transparent 40%, rgba(255, 255, 255, 0.1) 47%, rgba(255, 255, 255, 0.02) 52%, transparent 60%);
+  }
 }
 
-.mall::after {
+.mall-mesh {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  content: '';
-  background: linear-gradient(114deg, transparent 40%, rgba(255, 255, 255, 0.1) 47%, rgba(255, 255, 255, 0.02) 52%, transparent 60%);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(110% 80% at 100% 100%, #000 0%, transparent 74%);
+}
+
+.mall-head {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 26px;
 }
 
 .mall-icon {
-  position: relative;
-  margin-top: 26px;
-  font-size: 40px;
-  color: rgba(255, 255, 255, 0.9);
-  filter: drop-shadow(0 0 12px rgba(146, 244, 214, 0.45));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .mall-title {
-  margin-top: 16px;
-  font-size: 47px;
+  font-size: 48px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .mall-desc {
-  margin-top: 10px;
-  font-size: 21px;
-  color: rgba(255, 255, 255, 0.72);
+  position: relative;
+  max-width: 300px;
+  margin-top: 18px;
+  font-size: 20px;
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.mall-cats {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 26px;
+
+  i {
+    padding: 13px 0;
+    font-size: 18px;
+    font-style: normal;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+  }
+}
+
+.mall-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 84px;
+  padding: 0 16px 0 24px;
+  margin-top: auto;
+  color: var(--t-brand-deep);
+  background: linear-gradient(180deg, #fff 0%, #e9f3ef 100%);
+  border-radius: 6px;
+  box-shadow:
+    0 16px 30px -20px rgba(2, 12, 22, 0.8),
+    inset 0 1px 0 #fff;
+}
+
+.mall-foot-label {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mall-foot-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: var(--t-mall);
+  border-radius: 50%;
+  box-shadow: 0 6px 14px -8px rgba(2, 12, 22, 0.9);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.mall:active .mall-foot-arrow {
+  transform: translateX(4px);
 }
 
 .mall-shelves {
   position: absolute;
-  right: 92px;
-  bottom: 30px;
+  right: 26px;
+  bottom: 116px;
   display: flex;
-  gap: 7px;
+  gap: 6px;
+  opacity: 0.34;
 
   i {
-    width: 18px;
-    height: 56px;
-    background: rgba(255, 255, 255, 0.16);
+    width: 12px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.55);
     border-radius: 2px;
   }
 
   i:nth-child(2) {
-    height: 42px;
+    height: 30px;
   }
 
   i:nth-child(3) {
-    height: 50px;
+    height: 38px;
   }
 
   i:nth-child(4) {
+    height: 24px;
+  }
+
+  i:nth-child(5) {
     height: 34px;
   }
 }
 
-.appoint {
+/* ---------- 功能入口 ---------- */
+.tiles {
+  display: grid;
   flex: 1;
-  padding: 30px 32px;
-  /* 右下角点阵，暗示"时段格子" */
-  background-image:
-    radial-gradient(circle at 106% 116%, color-mix(in srgb, var(--t-brand) 16%, transparent) 0 1.4px, transparent 1.4px),
-    linear-gradient(150deg, color-mix(in srgb, var(--t-brand-soft) 88%, #fff) 0%, var(--t-surface) 64%);
-  background-size: 26px 26px, 100% 100%;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-height: 0;
+
+  /* 有排班入口时，末行单独留给排班卡 */
+  &.has-schedule {
+    grid-template-rows: repeat(2, minmax(0, 1fr)) 300px;
+  }
 }
 
-.appoint-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin-top: 18px;
-  color: var(--t-brand);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--t-surface) 94%, #fff),
-    color-mix(in srgb, var(--t-brand-soft) 54%, var(--t-surface))
-  );
-  border: 1px solid color-mix(in srgb, var(--t-brand) 16%, transparent);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 1px 0 var(--t-hairline),
-    0 6px 14px -10px color-mix(in srgb, var(--t-brand) 70%, transparent);
+/* 信息类入口两列排布，保证标题不被挤成两行 */
+.tile {
+  grid-column: span 6;
 }
 
-.appoint-title {
-  margin-top: 16px;
-  font-size: 42px;
-  font-weight: 600;
-  color: var(--t-ink);
-}
-
-.appoint-desc {
-  margin-top: 8px;
-  font-size: 20px;
-  line-height: 1.5;
-  color: var(--t-muted);
-}
-
-/* ---------- 信息类入口 ---------- */
 .tile {
   justify-content: flex-start;
   padding: 26px 28px 30px;
@@ -747,88 +879,16 @@ function go(path: string) {
   }
 }
 
-.area-progress {
-  grid-row: 2;
-  grid-column: 1 / 5;
-}
-
-.area-invoice {
-  grid-row: 2;
-  grid-column: 5 / 8;
-  padding: 24px 24px;
-}
-
 .area-pricing {
-  grid-row: 2;
-  grid-column: 8 / 13;
   background-image:
     radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--t-brand) 7%, transparent) 0%, transparent 58%),
     linear-gradient(160deg, color-mix(in srgb, var(--t-brand-soft) 76%, var(--t-surface)) 0%, var(--t-surface) 52%);
 }
 
-.area-services {
-  grid-row: 3;
-  grid-column: 1 / 5;
-}
-
-.area-guide {
-  grid-row: 3;
-  grid-column: 5 / 9;
-}
-
 .area-about {
-  grid-row: 3;
-  grid-column: 9 / 13;
   background-image:
     radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--t-accent) 6%, transparent) 0%, transparent 56%),
     linear-gradient(200deg, color-mix(in srgb, var(--t-accent-soft) 72%, var(--t-surface)) 0%, var(--t-surface) 50%);
-}
-
-.area-policy {
-  grid-row: 4;
-  grid-column: 1 / 4;
-  padding: 26px 24px;
-}
-
-.pricing-rows {
-  position: absolute;
-  right: 28px;
-  bottom: 82px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 170px;
-
-  i {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  i::before {
-    width: 104px;
-    height: 5px;
-    content: '';
-    background: color-mix(in srgb, var(--t-line) 88%, transparent);
-    border-radius: 3px;
-  }
-
-  i::after {
-    width: 42px;
-    height: 5px;
-    margin-left: auto;
-    content: '';
-    background: linear-gradient(90deg, color-mix(in srgb, var(--t-cyan) 55%, transparent), color-mix(in srgb, var(--t-brand) 26%, transparent));
-    border-radius: 3px;
-  }
-
-  i:nth-child(2)::before {
-    width: 82px;
-  }
-
-  i:nth-child(3)::before {
-    width: 118px;
-  }
 }
 
 .tile-top {
@@ -853,6 +913,12 @@ function go(path: string) {
     0 6px 14px -12px color-mix(in srgb, var(--t-brand) 80%, transparent);
 }
 
+.tile-icon.is-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+}
+
 .tile-index {
   font-family: var(--font-num);
   font-size: 16px;
@@ -871,16 +937,16 @@ function go(path: string) {
   }
 }
 
+/* 标题贴底，上面留给图标与大号水印 */
 .tile-body {
   display: flex;
   flex-direction: column;
   width: 100%;
   padding-right: 50px;
-  margin-top: 30px;
+  margin-top: auto;
 }
 
 .tile-title {
-  margin-top: 0;
   font-size: 32px;
   font-weight: 600;
   line-height: 1.25;
@@ -898,152 +964,281 @@ function go(path: string) {
 /* 大号图标水印：从卡片右下角溢出，填补留白并强化识别 */
 .tile-ghost {
   position: absolute;
-  right: -6px;
-  bottom: -4px;
-  font-size: 112px;
+  right: -10px;
+  bottom: 26px;
+  font-size: 124px;
   color: var(--t-brand);
   pointer-events: none;
-  opacity: 0.04;
+  opacity: 0.045;
   transform: rotate(-8deg);
 }
 
-.area-invoice .tile-title,
-.area-policy .tile-title {
-  font-size: 30px;
-}
-
-.area-invoice .tile-desc,
-.area-policy .tile-desc {
-  font-size: 18px;
-}
-
-/* ---------- 人工服务 ---------- */
-.staff {
+/* 收费公示：图标右侧的三行价目示意 */
+.pricing-rows {
+  position: absolute;
+  top: 36px;
+  right: 108px;
+  left: 116px;
   display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  i {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  i::before {
+    width: 55%;
+    height: 5px;
+    content: '';
+    background: color-mix(in srgb, var(--t-line) 88%, transparent);
+    border-radius: 3px;
+  }
+
+  i::after {
+    width: 26%;
+    height: 5px;
+    margin-left: auto;
+    content: '';
+    background: linear-gradient(90deg, color-mix(in srgb, var(--t-cyan) 55%, transparent), color-mix(in srgb, var(--t-brand) 26%, transparent));
+    border-radius: 3px;
+  }
+
+  i:nth-child(2)::before {
+    width: 44%;
+  }
+
+  i:nth-child(3)::before {
+    width: 62%;
+  }
+}
+
+/* ---------- 排班入口 ---------- */
+.schedule-tile {
+  background-image:
+    radial-gradient(80% 90% at 100% 0%, color-mix(in srgb, var(--t-cyan) 8%, transparent) 0%, transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 99%, #fff) 0%, color-mix(in srgb, var(--t-brand-soft) 46%, var(--t-surface)) 100%);
+}
+
+.tile-body.is-schedule {
+  gap: 0;
+  padding-right: 0;
+  margin-top: auto;
+}
+
+.schedule-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 只开通一个排班入口时，卡片独占整行：文字左、泳道右 */
+.schedule-tile.is-full {
+  justify-content: center;
+  padding: 26px 36px;
+}
+
+.schedule-tile.is-full .tile-body.is-schedule {
+  margin-top: 18px;
   flex-direction: row;
+  gap: 48px;
+  align-items: center;
+}
+
+.schedule-tile.is-full .schedule-copy {
+  flex: none;
+  width: 288px;
+}
+
+.schedule-tile.is-full .mini-board {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.mini-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.lane {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  b {
+    flex: none;
+    width: 66px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--t-ink-2);
+    white-space: nowrap;
+  }
+
+  u {
+    flex: none;
+    width: 92px;
+    font-family: var(--font-num);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: var(--t-muted);
+  }
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--t-line) 70%, transparent) 0 1px,
+      transparent 1px 33.33%
+    ),
+    color-mix(in srgb, var(--t-surface-2) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--t-line) 74%, transparent);
+  border-radius: 3px;
+
+  em {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    border-radius: 3px;
+
+    &.is-busy {
+      background: linear-gradient(90deg, var(--t-brand), color-mix(in srgb, var(--t-brand) 70%, var(--t-cyan)));
+      box-shadow: 0 0 12px -2px color-mix(in srgb, var(--t-cyan) 60%, transparent);
+    }
+
+    &.is-booked {
+      background: color-mix(in srgb, var(--t-brand-soft) 70%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--t-brand) 46%, transparent);
+    }
+
+    &.is-maintain {
+      background: repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--t-warn) 26%, transparent) 0 4px,
+        transparent 4px 9px
+      );
+      border: 1px solid color-mix(in srgb, var(--t-warn) 40%, transparent);
+    }
+  }
+}
+
+/* ---------- 终端状态条 ---------- */
+.statusbar {
+  display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  grid-row: 4;
-  grid-column: 4 / 13;
-  padding: 34px 38px;
-  background-image:
-    radial-gradient(58% 120% at 102% 52%, color-mix(in srgb, var(--t-brand) 13%, transparent) 0%, transparent 64%),
-    linear-gradient(110deg, var(--t-surface) 0%, var(--t-surface) 56%, color-mix(in srgb, var(--t-brand-soft) 72%, #fff) 100%);
-}
-
-.staff-left {
-  display: flex;
-  flex: 1;
-  gap: 22px;
-  align-items: center;
-  min-width: 0;
-  max-width: 420px;
-}
-
-.staff-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-  color: #fff;
-  background: radial-gradient(circle at 34% 26%, #2f729e 0%, var(--t-brand-deep) 72%);
-  border-radius: 50%;
+  height: 132px;
+  padding: 0 34px;
+  background:
+    radial-gradient(60% 160% at 0% 50%, color-mix(in srgb, var(--t-brand) 6%, transparent) 0%, transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 99%, #fff) 0%, var(--t-surface-2) 100%);
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
   box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--t-brand) 7%, transparent),
-    0 12px 26px -14px rgba(6, 22, 38, 0.8);
+    inset 0 1px 0 var(--t-hairline),
+    0 18px 36px -28px rgba(9, 26, 42, 0.6);
 }
 
-.staff-kicker {
-  display: block;
-  font-family: var(--font-num);
-  font-size: 17px;
-  letter-spacing: 0.14em;
-  color: var(--t-gold);
-}
-
-.staff-title {
-  display: block;
-  margin-top: 6px;
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--t-ink);
-}
-
-.staff-desc {
-  display: block;
-  margin-top: 8px;
-  font-size: 19px;
-  line-height: 1.5;
-  color: var(--t-muted);
-}
-
-.staff-right {
+.status-left {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  padding-right: 8px;
+  gap: 20px;
+  align-items: center;
 }
 
-.staff-hotline-label {
+.status-badge {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 16px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--t-success);
+  background: color-mix(in srgb, var(--t-success) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--t-success) 20%, transparent);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.status-live {
+  width: 8px;
+  height: 8px;
+  background: var(--t-success);
+  border-radius: 50%;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--t-success) 80%, transparent);
+  animation: live-blink 3s ease-in-out infinite;
+}
+
+@keyframes live-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.status-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--t-line);
+}
+
+.dev {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 17px;
+  color: var(--t-ink-2);
+  white-space: nowrap;
+
+  i {
+    width: 6px;
+    height: 6px;
+    background: color-mix(in srgb, var(--t-success) 78%, transparent);
+    border-radius: 50%;
+  }
+}
+
+.status-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  justify-content: flex-end;
+  max-width: 420px;
+  white-space: nowrap;
+}
+
+.hotline-label {
   font-size: 16px;
   letter-spacing: 0.12em;
   color: var(--t-muted);
 }
 
-.staff-hotline {
-  margin-top: 4px;
+.hotline {
   font-family: var(--font-num);
-  font-size: 36px;
+  font-size: 27px;
   font-weight: 600;
-  letter-spacing: 0;
   color: var(--t-ink);
-  white-space: nowrap;
 }
 
-.staff-time {
-  margin-top: 2px;
-  font-size: 18px;
-  color: var(--t-muted);
-}
-
-.entry-arrow {
-  position: absolute;
-  right: 24px;
-  bottom: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: var(--t-brand);
-  background: color-mix(in srgb, var(--t-surface) 94%, #fff);
-  border: 1px solid var(--t-line);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 1px 0 var(--t-hairline),
-    0 6px 14px -8px rgba(9, 26, 42, 0.5);
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-
-  &.is-light {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.38);
-    backdrop-filter: blur(6px);
-  }
-}
-
-.entry:active .entry-arrow {
-  border-color: color-mix(in srgb, var(--t-brand) 45%, var(--t-line));
-  transform: translate(2px, -2px);
-}
-
-.kicker {
-  font-family: var(--font-num);
-  font-size: 17px;
-  letter-spacing: 0.16em;
+.hotline-time {
+  width: 100%;
+  font-size: 15px;
+  text-align: right;
   color: var(--t-muted);
 }
 </style>

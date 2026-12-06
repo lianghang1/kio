@@ -1,0 +1,200 @@
+/**
+ * 排班公示页共用样式：日期切换、指标条、图例、骨架屏
+ * 礼厅排班 / 火化排班两个页面结构一致，避免样式各写一份
+ */
+
+@mixin date-switch {
+  .date-switch {
+    display: flex;
+    gap: 8px;
+  }
+
+  .date-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    width: 116px;
+    height: 84px;
+    color: var(--t-ink-2);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 96%, #fff) 0%, var(--t-surface-2) 100%);
+    border: 1px solid var(--t-line);
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 var(--t-hairline);
+
+    b {
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    em {
+      font-size: 14px;
+      font-style: normal;
+      letter-spacing: 0.08em;
+      color: var(--t-muted);
+    }
+
+    &.is-active {
+      color: #fff;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--t-brand) 46%, #fff) 0%, var(--t-brand-deep) 88%);
+      border-color: var(--t-brand-deep);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 10px 22px -14px color-mix(in srgb, var(--t-brand) 70%, transparent);
+
+      em {
+        color: rgba(255, 255, 255, 0.7);
+      }
+    }
+  }
+}
+
+@mixin stat-strip($columns: 5) {
+  .summary {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat($columns, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t-surface) 99%, #fff) 0%, var(--t-surface-2) 100%);
+    border: 1px solid var(--t-line);
+    border-radius: 8px;
+    box-shadow:
+      inset 0 1px 0 var(--t-hairline),
+      0 12px 26px -22px rgba(9, 26, 42, 0.7);
+
+    &::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      content: '';
+      background: color-mix(in srgb, var(--t-brand) 30%, transparent);
+    }
+
+    &.tone-accent::before {
+      background: color-mix(in srgb, var(--t-cyan) 72%, var(--t-brand));
+    }
+
+    &.tone-warn::before {
+      background: color-mix(in srgb, var(--t-warn) 62%, transparent);
+    }
+
+    &.tone-muted::before {
+      background: color-mix(in srgb, var(--t-line) 90%, transparent);
+    }
+
+    &.tone-time::before {
+      background: color-mix(in srgb, var(--t-gold) 55%, transparent);
+    }
+  }
+
+  .stat-label {
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: var(--t-muted);
+  }
+
+  .stat-value {
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--t-ink);
+
+    em {
+      margin-left: 6px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      color: var(--t-muted);
+    }
+  }
+}
+
+@mixin board-skeleton {
+  .board-skeleton {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 26px;
+  }
+
+  .sk-row {
+    flex: 1;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--t-surface-2) 90%, #fff) 0%, var(--t-brand-soft) 50%, color-mix(in srgb, var(--t-surface-2) 90%, #fff) 100%);
+    background-size: 220% 100%;
+    border-radius: 6px;
+    animation: sk-shimmer 1.5s ease-in-out infinite;
+  }
+
+  @keyframes sk-shimmer {
+    from {
+      background-position: 120% 0;
+    }
+
+    to {
+      background-position: -120% 0;
+    }
+  }
+}
+
+@mixin legend {
+  .legend {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+
+    span {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 16px;
+      color: var(--t-muted);
+    }
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+
+    &.is-busy {
+      background: linear-gradient(150deg, var(--t-brand), var(--t-brand-deep));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--t-cyan) 40%, transparent);
+    }
+
+    &.is-booked {
+      background: var(--t-brand-soft);
+      border: 1px dashed color-mix(in srgb, var(--t-brand) 45%, transparent);
+    }
+
+    &.is-free {
+      background: transparent;
+      border: 1px dashed var(--t-line);
+    }
+
+    &.is-maintain {
+      background: color-mix(in srgb, var(--t-warn) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--t-warn) 34%, transparent);
+    }
+  }
+
+  .foot-note {
+    font-size: 15px;
+    color: var(--t-muted);
+  }
+}

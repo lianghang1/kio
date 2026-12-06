@@ -42,5 +42,10 @@ export const indigoTenant: Tenant = {
   ],
   payments: ['wechat', 'alipay'],
   session: { idleSeconds: 120, warnSeconds: 15 },
-  features: { invoice: true, mall: true },
+  features: {
+    invoice: true,
+    mall: true,
+    hallSchedule: true,
+    cremationSchedule: true,
+  },
 }

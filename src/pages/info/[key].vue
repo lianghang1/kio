@@ -69,11 +69,11 @@ const PAGES: Record<string, InfoConfig> = {
     points: ['办理流程与所需证件', '现场办理注意事项', '常见问题说明'],
   },
   about: {
-    title: '服务介绍',
+    title: '单位介绍',
     kicker: '关于我们',
-    subtitle: '馆区与服务能力介绍。',
-    icon: 'i-lucide:info',
-    summary: '机构介绍、馆区分布与服务承诺将在后续版本接入，本阶段仅保留首页入口。',
+    subtitle: '机构概况、馆区分布与服务承诺。',
+    icon: 'i-lucide:building-2',
+    summary: '机构简介、馆区分布与服务承诺将在取得正式宣传资料后接入，本阶段仅保留首页入口。',
     points: ['机构简介与服务承诺', '馆区分布与功能区域', '服务时间与联系方式'],
   },
   policy: {

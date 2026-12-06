@@ -25,6 +25,7 @@ declare module 'vue' {
     ReceiptPaper: typeof import('./../../components/ReceiptPaper.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    ScheduleBoard: typeof import('./../../components/ScheduleBoard.vue')['default']
     SettleBar: typeof import('./../../components/SettleBar.vue')['default']
     StateBlock: typeof import('./../../components/StateBlock.vue')['default']
     StepTrail: typeof import('./../../components/StepTrail.vue')['default']

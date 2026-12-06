@@ -2,57 +2,61 @@
 import type { Product } from '@/services/types'
 import { computed } from 'vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   kind: Product['art']
   tone: Product['tone']
-}>()
+  /** cover 用于卡片图区铺满，contain 用于详情大图完整展示 */
+  fit?: 'cover' | 'contain'
+}>(), {
+  fit: 'cover',
+})
 
 const PALETTES = {
   jade: {
-    bg: '#E9F1ED',
-    petal: '#F7FAF8',
-    shade: '#DCE8E2',
-    leaf: '#7E9F92',
+    bg: '#E7EFF1',
+    petal: '#F7FAFB',
+    shade: '#DAE6EA',
+    leaf: '#7C9AA4',
     accent: '#C0A062',
     line: 'rgba(24,58,46,.22)',
   },
   sand: {
-    bg: '#F3EEE4',
-    petal: '#FBF7EF',
-    shade: '#E8DFCE',
-    leaf: '#A6977A',
+    bg: '#EDEFF3',
+    petal: '#F7FAFD',
+    shade: '#E1E7EE',
+    leaf: '#94A2B0',
     accent: '#B08D4F',
     line: 'rgba(74,58,34,.20)',
   },
   slate: {
-    bg: '#EAEFF4',
-    petal: '#F8FAFC',
-    shade: '#DDE5EC',
-    leaf: '#7E8FA0',
+    bg: '#E6EDF5',
+    petal: '#F7FAFD',
+    shade: '#D9E3EE',
+    leaf: '#7A8FA3',
     accent: '#9C7F52',
     line: 'rgba(26,45,62,.18)',
   },
   rose: {
-    bg: '#F5EDEF',
-    petal: '#FCF6F7',
-    shade: '#EBDDDF',
-    leaf: '#9A8A8E',
+    bg: '#EBEFF5',
+    petal: '#F8FAFD',
+    shade: '#DDE5EF',
+    leaf: '#8A96A8',
     accent: '#B08D4F',
     line: 'rgba(74,38,44,.16)',
   },
   indigo: {
-    bg: '#E8EEF5',
-    petal: '#F6F9FC',
-    shade: '#DAE4EE',
-    leaf: '#6F8AA3',
+    bg: '#E5EEF7',
+    petal: '#F6FAFE',
+    shade: '#D7E3F1',
+    leaf: '#6E8CA8',
     accent: '#B08D4F',
     line: 'rgba(18,46,72,.18)',
   },
   amber: {
-    bg: '#F6F0E4',
-    petal: '#FCF8ED',
-    shade: '#EBE0C9',
-    leaf: '#A99567',
+    bg: '#EEF0F1',
+    petal: '#F9FAFB',
+    shade: '#E3E7EA',
+    leaf: '#96A0A6',
     accent: '#A5352C',
     line: 'rgba(72,52,20,.18)',
   },
@@ -95,7 +99,13 @@ function petals(flower: { x: number, y: number, r: number }) {
 </script>
 
 <template>
-  <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" class="product-art" aria-hidden="true">
+  <svg
+    viewBox="0 0 200 160"
+    :preserveAspectRatio="fit === 'contain' ? 'xMidYMid meet' : 'xMidYMid slice'"
+    :style="{ background: c.bg }"
+    class="product-art"
+    aria-hidden="true"
+  >
     <rect width="200" height="160" :fill="c.bg" />
     <ellipse cx="100" cy="144" rx="56" ry="6" :fill="c.line" opacity="0.14" />
 

@@ -1,38 +1,87 @@
 /* ---------------------------------------------------------------
    终端设计基线：1080 × 1920 固定画布，全部尺寸按此坐标系书写
+   视觉基调：冷光仪器感 —— 冷白画布 + 精密网格 + 微光描边
    --------------------------------------------------------------- */
+
+/* 自托管几何无衬线：仅承载拉丁与数字，中文由系统字体回落 */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
   /* 主题变量默认值（靛蓝），运行时由 tenant/applyTheme 覆写 */
   --t-brand: #12466e;
-  --t-brand-deep: #0c2137;
-  --t-brand-soft: #e7eff6;
+  --t-brand-deep: #0a1c2e;
+  --t-brand-soft: #e5eef8;
   --t-accent: #17756b;
-  --t-accent-soft: #e4f1ee;
+  --t-accent-soft: #e2f2ee;
+  --t-mall: #17756b;
   --t-gold: #b08d4f;
-  --t-ink: #12212f;
-  --t-ink-2: #3a4e61;
-  --t-muted: #6c7f91;
-  --t-line: #d9e2ea;
+  /* 冷光青：仅用于光效、刻度、扫描线等装饰，不承载文字 */
+  --t-cyan: #34c6e8;
+  --t-cyan-soft: #d9f4fb;
+  --t-ink: #0f1e2c;
+  --t-ink-2: #37505f;
+  --t-muted: #6b7f90;
+  --t-line: #c8d8e7;
+  --t-line-soft: #e4edf6;
   --t-surface: #ffffff;
-  --t-surface-2: #f5f8fa;
-  --t-canvas: #edf1f5;
+  --t-surface-2: #f3f7fb;
+  --t-canvas: #e0e9f3;
   --t-danger: #a63a32;
   --t-danger-soft: #f8eae8;
   --t-success: #1c7a5e;
   --t-success-soft: #e5f2ee;
   --t-warn: #b4762a;
-  --t-radius: 8px;
+  --t-radius: 10px;
   --t-radius-key: 6px;
+
+  /* 精密网格与光晕，供背景层与局部装饰复用 */
+  --t-grid: rgba(16, 62, 98, 0.075);
+  --t-grid-strong: rgba(16, 62, 98, 0.1);
+  --t-hairline: rgba(255, 255, 255, 0.92);
+
+  --font-num: 'Space Grotesk', 'Noto Sans CJK SC', system-ui, sans-serif;
 
   --stage-w: 1080px;
   --stage-h: 1920px;
 
-  --shadow-panel: 0 1px 2px rgba(12, 33, 55, 0.04);
+  --shadow-panel:
+    0 1px 2px rgba(9, 26, 42, 0.06),
+    0 20px 40px -24px rgba(9, 26, 42, 0.55);
+  --shadow-lift:
+    0 2px 5px rgba(9, 26, 42, 0.06),
+    0 30px 64px -30px rgba(9, 26, 42, 0.46);
   --shadow-float: 0 18px 48px rgba(9, 24, 40, 0.16);
   --shadow-stage: 0 40px 140px rgba(0, 0, 0, 0.6);
 
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 深色租户：把派生变量调成暗场参数，避免白色高光与浅色网格冲突 */
+html[data-tenant='night'] {
+  --t-cyan: #4fd0ea;
+  --t-cyan-soft: #0f2e3a;
+  --t-hairline: rgba(255, 255, 255, 0.07);
+  --t-grid: rgba(120, 196, 232, 0.05);
+  --t-grid-strong: rgba(120, 196, 232, 0.09);
+  --shadow-panel:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 22px 44px -26px rgba(0, 0, 0, 0.75);
 }
 
 *,
@@ -47,11 +96,12 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #070c11;
+  background: #05090d;
 }
 
 body {
   font-family:
+    'Space Grotesk',
     'Noto Sans CJK SC',
     'Source Han Sans SC',
     'PingFang SC',
@@ -125,9 +175,138 @@ svg {
   outline-offset: 2px;
 }
 
-.tnum {
+/* 数字与编号统一走几何字体，避免中文黑体下的数字发闷 */
+.tnum,
+num,
+.num {
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------------
+   全站背景层：网格 + 冷光斑 + 暗角 + 细噪点
+   由 stage 伪元素承载，页面内容在其上方
+   --------------------------------------------------------------- */
+.stage-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--t-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--t-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(140% 96% at 50% 4%, #000 34%, rgba(0, 0, 0, 0.6) 72%, transparent 100%);
+}
+
+.stage-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(760px 420px at 12% -6%, color-mix(in srgb, var(--t-cyan) 16%, transparent) 0%, transparent 68%),
+    radial-gradient(900px 520px at 92% -12%, color-mix(in srgb, var(--t-brand) 14%, transparent) 0%, transparent 70%),
+    radial-gradient(1100px 620px at 50% 108%, color-mix(in srgb, var(--t-brand) 10%, transparent) 0%, transparent 72%);
+}
+
+.stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(128% 96% at 50% 46%, transparent 58%, rgba(9, 26, 42, 0.07) 100%);
+}
+
+/* ---------------------------------------------------------------
+   仪器面板：给卡片加角标与微光描边（纯装饰，不影响布局）
+   --------------------------------------------------------------- */
+.corner-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-top: 2px solid color-mix(in srgb, var(--t-brand) 32%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--t-brand) 32%, transparent);
+  border-top-left-radius: var(--t-radius);
+}
+
+.corner-mark.is-light {
+  border-color: color-mix(in srgb, var(--t-cyan) 62%, transparent);
+}
+
+/* 扫描光带：用于强调主要操作区域 */
+.scan-beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--t-cyan) 55%, transparent) 22%,
+    color-mix(in srgb, var(--t-cyan) 85%, #fff) 50%,
+    color-mix(in srgb, var(--t-cyan) 55%, transparent) 78%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  animation: scan-sweep 7.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.6;
+  }
+
+  52% {
+    opacity: 0.28;
+  }
+
+  62%,
+  100% {
+    transform: translateY(740px);
+    opacity: 0;
+  }
+}
+
+/* 呼吸光点：在线 / 就绪状态 */
+.pulse-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  background: var(--t-success);
+  border-radius: 50%;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--t-success) 70%, transparent);
+
+  &::after {
+    position: absolute;
+    inset: -5px;
+    content: '';
+    border: 1px solid color-mix(in srgb, var(--t-success) 45%, transparent);
+    border-radius: 50%;
+    animation: pulse-ring 2.6s ease-out infinite;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
 }
 
 .scroll-area {
@@ -179,6 +358,7 @@ svg {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

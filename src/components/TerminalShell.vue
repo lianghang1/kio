@@ -56,6 +56,10 @@ watch(
 <template>
   <div class="viewport">
     <div class="stage" :style="stageStyle">
+      <div class="stage-glow" aria-hidden="true" />
+      <div class="stage-grid" aria-hidden="true" />
+      <div class="stage-vignette" aria-hidden="true" />
+
       <BrandHeader />
 
       <main class="stage-body">
@@ -79,17 +83,20 @@ watch(
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(120% 80% at 50% 0%, #17222c 0%, #0b1218 45%, #05080b 100%);
+    radial-gradient(120% 80% at 50% 0%, #131d26 0%, #080d12 46%, #04070a 100%);
 }
 
 .stage {
   position: relative;
   flex: none;
+  isolation: isolate;
   overflow: hidden;
   background: var(--t-canvas);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 40px 140px rgba(0, 0, 0, 0.65);
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 0 10px rgba(6, 12, 18, 0.85),
+    0 0 0 11px rgba(120, 190, 230, 0.14),
+    0 40px 140px rgba(0, 0, 0, 0.7);
   transform-origin: center center;
 }
 

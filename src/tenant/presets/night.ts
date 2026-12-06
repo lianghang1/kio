@@ -11,6 +11,7 @@ export const nightPreset: TenantPreset = {
     brandSoft: '#122935',
     accent: '#37a08c',
     accentSoft: '#122e2a',
+    mall: '#226f60',
     gold: '#c2a268',
     ink: '#e9f1f6',
     ink2: '#b6c6d2',

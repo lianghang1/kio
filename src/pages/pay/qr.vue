@@ -238,11 +238,26 @@ onUnmounted(() => {
         </li>
         <li>
           <span class="guide-no tnum">02</span>
-          <span class="guide-copy">核对金额 ¥{{ money(order.amount) }} 后确认支付</span>
+          <span class="guide-copy">核对金额后确认支付</span>
         </li>
         <li>
           <span class="guide-no tnum">03</span>
           <span class="guide-copy">支付成功后自动跳转</span>
+        </li>
+      </ol>
+
+      <ol v-if="!expired && !failed" class="track">
+        <li class="is-done">
+          <span class="track-dot" />
+          生成订单
+        </li>
+        <li class="is-active">
+          <span class="track-dot" />
+          等待扫码
+        </li>
+        <li>
+          <span class="track-dot" />
+          支付结果
         </li>
       </ol>
 
@@ -254,7 +269,7 @@ onUnmounted(() => {
       <div v-if="!expired && !failed" class="pay-hint">
         <span class="hint-line">
           <span class="i-lucide:scan-qr-code text-[20px]" />
-          请用{{ channelLabel }}扫描二维码，支付完成后自动跳转
+          请用{{ channelLabel }}扫码完成支付
         </span>
         <span class="hint-count">
           支付剩余 <strong class="tnum">{{ countdown }}</strong>
@@ -292,6 +307,8 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .pay-page {
   display: flex;
   flex-direction: column;
@@ -306,16 +323,15 @@ onUnmounted(() => {
     'head   amount'
     'qr     meta'
     'qr     guide'
+    'qr     track'
     'qr     note'
     'hint   actions';
-  grid-template-columns: 560px minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-columns: 516px minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto auto;
   gap: 14px 44px;
   min-height: 0;
   padding: 26px 40px 24px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .card-head {
@@ -403,8 +419,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 556px;
-  height: 556px;
+  width: 492px;
+  height: 492px;
   padding: 10px;
   background: #fff;
   border: 1px solid var(--t-line);
@@ -412,8 +428,40 @@ onUnmounted(() => {
 }
 
 .qr-img {
-  width: 528px;
-  height: 528px;
+  width: 464px;
+  height: 464px;
+}
+
+/* 扫描线：沿二维码上下往复，提示"正在读取" */
+.qr-frame::after {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  height: 3px;
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--t-cyan) 22%, #fff 50%, var(--t-cyan) 78%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--t-cyan) 70%, transparent);
+  animation: qr-scan 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes qr-scan {
+  0% {
+    top: 12px;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    top: calc(100% - 15px);
+    opacity: 0;
+  }
 }
 
 .corner {
@@ -584,6 +632,69 @@ onUnmounted(() => {
   color: var(--t-ink-2);
 }
 
+.track {
+  display: flex;
+  grid-area: track;
+  gap: 0;
+  align-self: end;
+  align-items: center;
+  padding: 26px 0 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    color: var(--t-muted);
+    white-space: nowrap;
+
+    &:not(:last-child)::after {
+      flex: 1;
+      height: 1px;
+      margin: 0 10px;
+      content: '';
+      background: var(--t-line);
+    }
+  }
+
+  .track-dot {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    background: var(--t-surface);
+    border: 1.5px solid var(--t-line);
+    border-radius: 50%;
+  }
+
+  .is-done {
+    color: var(--t-ink-2);
+
+    .track-dot {
+      background: var(--t-success);
+      border-color: var(--t-success);
+    }
+
+    &::after {
+      background: color-mix(in srgb, var(--t-success) 45%, var(--t-line));
+    }
+  }
+
+  .is-active {
+    font-weight: 500;
+    color: var(--t-brand);
+
+    .track-dot {
+      background: var(--t-cyan);
+      border-color: var(--t-cyan);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-cyan) 18%, transparent);
+      animation: device-blink 2.2s ease-in-out infinite;
+    }
+  }
+}
+
 .safe-note {
   display: flex;
   grid-area: note;
@@ -600,11 +711,11 @@ onUnmounted(() => {
 .pay-hint {
   display: flex;
   grid-area: hint;
-  flex-wrap: wrap;
   gap: 10px 18px;
   align-items: center;
   align-self: end;
   justify-content: space-between;
+  min-width: 0;
   padding-top: 14px;
   border-top: 1px solid var(--t-line);
 }

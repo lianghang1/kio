@@ -147,6 +147,8 @@ onMounted(load)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .invoice-page {
   display: flex;
   flex-direction: column;
@@ -160,9 +162,7 @@ onMounted(load)
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .panel-head {

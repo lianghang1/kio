@@ -187,6 +187,8 @@ onMounted(load)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .invoice-detail {
   display: flex;
   flex-direction: column;
@@ -206,7 +208,7 @@ onMounted(load)
   flex: 1;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   padding: 20px 18px;
   overflow-y: auto;
   background: #e9eef2;
@@ -238,9 +240,7 @@ onMounted(load)
 
 .side-block {
   padding: 18px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .side-label {
@@ -372,9 +372,7 @@ onMounted(load)
   flex: 1;
   align-items: center;
   justify-content: center;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .spinner {

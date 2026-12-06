@@ -191,6 +191,8 @@ onMounted(load)
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .list-page {
   display: flex;
   flex-direction: column;
@@ -205,9 +207,7 @@ onMounted(load)
   align-items: center;
   padding: 18px 26px;
   margin-bottom: 16px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .id-chip {
@@ -261,9 +261,7 @@ onMounted(load)
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .result-head {

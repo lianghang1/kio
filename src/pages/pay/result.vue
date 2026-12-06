@@ -176,6 +176,8 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .result-page {
   display: flex;
   align-items: center;
@@ -185,13 +187,24 @@ onMounted(() => {
 }
 
 .result-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 900px;
   padding: 46px 56px 34px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  overflow: hidden;
+  @include panel;
+
+  /* 顶部状态光带：成功为品牌青，失败为告警色 */
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    content: '';
+    background: linear-gradient(90deg, transparent, var(--t-cyan) 32%, var(--t-success) 68%, transparent);
+  }
 }
 
 .status-zone {
@@ -202,19 +215,52 @@ onMounted(() => {
 }
 
 .status-badge {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 104px;
   height: 104px;
   color: #fff;
-  background: var(--t-success);
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--t-success) 60%, #fff) 0%, var(--t-success) 68%);
   border-radius: 50%;
-  box-shadow: 0 0 0 12px var(--t-success-soft);
+  box-shadow:
+    0 0 0 12px var(--t-success-soft),
+    0 0 40px -8px color-mix(in srgb, var(--t-success) 55%, transparent),
+    inset 0 2px 4px rgba(255, 255, 255, 0.3);
+
+  /* 向外扩散的光环 */
+  &::after {
+    position: absolute;
+    inset: -12px;
+    content: '';
+    border: 1px solid color-mix(in srgb, var(--t-success) 45%, transparent);
+    border-radius: 50%;
+    animation: badge-ring 2.8s ease-out infinite;
+  }
 
   &.is-failed {
-    background: var(--t-danger);
-    box-shadow: 0 0 0 12px var(--t-danger-soft);
+    background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--t-danger) 60%, #fff) 0%, var(--t-danger) 68%);
+    box-shadow:
+      0 0 0 12px var(--t-danger-soft),
+      0 0 40px -8px color-mix(in srgb, var(--t-danger) 55%, transparent),
+      inset 0 2px 4px rgba(255, 255, 255, 0.3);
+
+    &::after {
+      border-color: color-mix(in srgb, var(--t-danger) 45%, transparent);
+    }
+  }
+}
+
+@keyframes badge-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
   }
 }
 

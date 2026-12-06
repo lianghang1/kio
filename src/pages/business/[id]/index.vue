@@ -64,7 +64,7 @@ onMounted(() => {
     <PageHead
       kicker="03 / 业务详情"
       title="业务详情"
-      subtitle="请核对逝者信息与本次服务项目，确认无误后进入缴费信息确认。"
+      subtitle="请核对逝者信息与服务项目，确认无误后进入缴费确认。"
     >
       <template #right>
         <StepTrail :steps="['身份识别', '查询业务', '核对缴费']" :current="1" />

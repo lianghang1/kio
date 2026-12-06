@@ -105,6 +105,7 @@ onMounted(load)
           <ProductArt
             :kind="product.art"
             :tone="product.tone"
+            fit="contain"
             :style="{ transform: `scale(${views[view].scale})`, transformOrigin: views[view].origin }"
           />
           <span v-if="product.soldOut" class="soldout-tag">售罄</span>
@@ -121,6 +122,7 @@ onMounted(load)
             <ProductArt
               :kind="product.art"
               :tone="product.tone"
+              fit="contain"
               :style="{ transform: `scale(${item.scale})`, transformOrigin: item.origin }"
             />
             <span class="thumb-label">{{ item.label }}</span>
@@ -244,12 +246,12 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: 14px;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .main-art {
   position: relative;
-  height: 540px;
+  height: 480px;
   overflow: hidden;
   background: var(--t-surface);
   border: 1px solid var(--t-line);

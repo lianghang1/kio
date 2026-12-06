@@ -13,6 +13,7 @@ export const inkGreenPreset: TenantPreset = {
     brandSoft: '#e6efe9',
     accent: '#946f36',
     accentSoft: '#f1eadb',
+    mall: '#1d6353',
     gold: '#a98a54',
     ink: '#152420',
     ink2: '#3f534c',

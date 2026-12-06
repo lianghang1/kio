@@ -282,6 +282,8 @@ onActivated(async () => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .mall-page {
   display: flex;
   flex-direction: column;
@@ -366,15 +368,24 @@ onActivated(async () => {
   padding: 0 24px;
   font-size: 21px;
   color: var(--t-ink-2);
-  background: var(--t-surface);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--t-surface) 96%, #fff) 0%,
+    var(--t-surface-2) 100%
+  );
   border: 1px solid var(--t-line);
   border-radius: 6px;
+  box-shadow: inset 0 1px 0 var(--t-hairline);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &.is-active {
     font-weight: 600;
     color: #fff;
-    background: var(--t-brand-deep);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t-brand) 44%, #fff) 0%, color-mix(in srgb, var(--t-brand) 78%, var(--t-brand-deep)) 72%);
+    border-color: color-mix(in srgb, var(--t-cyan) 18%, var(--t-brand-deep));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 8px 18px -12px color-mix(in srgb, var(--t-brand) 60%, transparent);
     border-color: var(--t-brand-deep);
   }
 
@@ -393,9 +404,7 @@ onActivated(async () => {
 .search-panel {
   padding: 18px 20px 20px;
   margin-bottom: 16px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .search-panel-head {
@@ -437,9 +446,7 @@ onActivated(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 
   &:active {
@@ -451,8 +458,19 @@ onActivated(async () => {
   position: relative;
   display: block;
   width: 100%;
-  height: 162px;
+  height: 176px;
   overflow: hidden;
+
+  /* 图区向信息区柔和过渡，避免色块硬切 */
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 26px;
+    content: '';
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--t-surface) 88%, transparent));
+  }
 }
 
 .soldout-cover {
@@ -535,14 +553,21 @@ onActivated(async () => {
   width: 100%;
   height: 56px;
   font-size: 20px;
+  font-weight: 500;
   color: var(--t-brand);
-  background: var(--t-surface);
-  border: 1px solid color-mix(in srgb, var(--t-brand) 32%, var(--t-line));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--t-brand) 5%, #fff) 0%,
+    color-mix(in srgb, var(--t-brand) 10%, var(--t-surface)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--t-brand) 30%, var(--t-line));
   border-radius: var(--t-radius-key);
-  transition: background 0.14s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: background 0.14s ease, border-color 0.14s ease;
 
   &:active:not(:disabled) {
     background: var(--t-brand-soft);
+    border-color: var(--t-brand);
   }
 
   &:disabled {

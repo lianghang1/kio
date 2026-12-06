@@ -28,6 +28,7 @@ const THEME_VARS: Record<keyof TenantTheme, string> = {
   brandSoft: '--t-brand-soft',
   accent: '--t-accent',
   accentSoft: '--t-accent-soft',
+  mall: '--t-mall',
   gold: '--t-gold',
   ink: '--t-ink',
   ink2: '--t-ink-2',

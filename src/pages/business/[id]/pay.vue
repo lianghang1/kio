@@ -209,6 +209,8 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .checkout-page {
   display: flex;
   flex-direction: column;
@@ -223,9 +225,7 @@ onMounted(() => {
   gap: 26px;
   align-items: center;
   padding: 18px 26px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .summary-main {
@@ -259,7 +259,7 @@ onMounted(() => {
 .summary-cells {
   display: grid;
   flex: 1;
-  grid-template-columns: 1.25fr 1.05fr 1.2fr 0.6fr;
+  grid-template-columns: 1.12fr 0.96fr 1.62fr 0.7fr;
   gap: 18px;
 }
 
@@ -278,7 +278,7 @@ onMounted(() => {
 
 .cell-value {
   overflow: hidden;
-  font-size: 19px;
+  font-size: 18px;
   color: var(--t-ink-2);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -292,9 +292,7 @@ onMounted(() => {
   min-height: 0;
   margin-top: 16px;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .fee-head {
@@ -328,6 +326,21 @@ onMounted(() => {
   flex: 1;
   min-height: 0;
   padding: 0 26px 8px;
+
+  /* 项目不足一屏时让表格撑满，行高均分，账单更完整 */
+  > :deep(.fee-table) {
+    height: 100%;
+
+    .fee-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    table {
+      height: 100%;
+    }
+  }
 }
 
 .fee-foot {
@@ -446,9 +459,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   margin-top: 16px;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 @keyframes shimmer {

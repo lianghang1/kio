@@ -15,6 +15,7 @@ export const indigoTenant: Tenant = {
     brandSoft: '#e7eff6',
     accent: '#17756b',
     accentSoft: '#e4f1ee',
+    mall: '#17756b',
     gold: '#b08d4f',
     ink: '#12212f',
     ink2: '#3a4e61',

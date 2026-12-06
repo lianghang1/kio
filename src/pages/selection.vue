@@ -183,6 +183,8 @@ async function confirmPay() {
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .selection-page {
   display: flex;
   flex-direction: column;
@@ -220,9 +222,7 @@ async function confirmPay() {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .table-head {
@@ -239,11 +239,21 @@ async function confirmPay() {
 }
 
 .table-body {
+  display: flex;
   flex: 1;
-  min-height: 0;
+  flex-direction: column;
   min-height: 0;
   padding: 0 26px;
   overflow-y: auto;
+
+  /* 条目不足一屏时垂直居中；内容溢出时 auto 外边距归零，正常滚动 */
+  > .row:first-child {
+    margin-top: auto;
+  }
+
+  > .row:last-child {
+    margin-bottom: auto;
+  }
 }
 
 .row {
@@ -251,7 +261,7 @@ async function confirmPay() {
   grid-template-columns: 1fr 140px 200px 160px 80px;
   gap: 12px;
   align-items: center;
-  min-height: 108px;
+  min-height: 120px;
   padding: 14px 0;
   border-bottom: 1px solid var(--t-line);
 
@@ -269,11 +279,12 @@ async function confirmPay() {
 
 .row-art {
   flex: none;
-  width: 96px;
-  height: 76px;
+  width: 112px;
+  height: 88px;
   overflow: hidden;
   border: 1px solid var(--t-line);
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 var(--t-hairline);
 }
 
 .row-copy {
@@ -285,7 +296,7 @@ async function confirmPay() {
 
 .row-name {
   overflow: hidden;
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 500;
   color: var(--t-ink);
   text-overflow: ellipsis;
@@ -385,9 +396,7 @@ async function confirmPay() {
   flex: 1;
   align-items: center;
   justify-content: center;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .alert-overlay {

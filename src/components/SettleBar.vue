@@ -57,6 +57,8 @@ const channel = defineModel<PayChannel>('channel', { required: true })
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/panel.scss' as *;
+
 .settle {
   display: grid;
   flex: none;
@@ -64,9 +66,7 @@ const channel = defineModel<PayChannel>('channel', { required: true })
   min-height: 224px;
   margin-top: 16px;
   overflow: hidden;
-  background: var(--t-surface);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
+  @include panel;
 }
 
 .settle-main {

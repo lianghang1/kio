@@ -16,6 +16,8 @@ export interface TenantTheme {
   brandSoft: string
   accent: string
   accentSoft: string
+  /** 商城区块专用色：与主入口形成冷暖/明暗对比 */
+  mall: string
   gold: string
   ink: string
   ink2: string

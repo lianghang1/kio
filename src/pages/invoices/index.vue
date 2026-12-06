@@ -2,9 +2,7 @@
 import type { Invoice } from '@/services/types'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import StepTrail from '@/components/StepTrail.vue'
 import { apiErrorMessage, invoiceApi } from '@/services/api'
 import { useSessionStore } from '@/stores/session'
 import TButton from '@/ui/TButton.vue'
@@ -13,11 +11,12 @@ import { money } from '@/utils/format'
 definePage({
   meta: {
     title: '电子发票',
-    kicker: '02 / 电子发票',
     back: 'both',
     requiresIdentity: true,
     identityTarget: 'invoice',
     parent: '/',
+    steps: ['身份识别', '查询发票', '查看或打印'],
+    step: 1,
   },
 })
 
@@ -58,16 +57,6 @@ onMounted(load)
 
 <template>
   <div class="invoice-page">
-    <PageHead
-      kicker="02 / 电子发票"
-      title="电子发票"
-      :subtitle="state === 'success' ? '按开票时间倒序排列，可查看原始版式并直接打印。' : '正在查询该证件名下的电子发票…'"
-    >
-      <template #right>
-        <StepTrail :steps="['身份识别', '查询发票', '查看或打印']" :current="1" />
-      </template>
-    </PageHead>
-
     <section class="panel">
       <template v-if="state === 'loading'">
         <div v-for="n in 3" :key="n" class="sk-row" />
@@ -153,7 +142,7 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
 }
 
 .panel {

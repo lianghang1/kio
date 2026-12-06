@@ -2,9 +2,7 @@
 import type { BusinessDetail } from '@/services/types'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import StepTrail from '@/components/StepTrail.vue'
 import { apiErrorMessage, businessApi } from '@/services/api'
 import { useSessionStore } from '@/stores/session'
 import TButton from '@/ui/TButton.vue'
@@ -14,11 +12,12 @@ import { routeParam } from '@/utils/route'
 definePage({
   meta: {
     title: '业务详情',
-    kicker: '03 / 业务详情',
     back: 'both',
     requiresIdentity: true,
     identityTarget: 'business',
     parent: '/business',
+    steps: ['身份识别', '查询业务', '核对缴费'],
+    step: 1,
   },
 })
 
@@ -61,16 +60,6 @@ onMounted(() => {
 
 <template>
   <div class="detail-page">
-    <PageHead
-      kicker="03 / 业务详情"
-      title="业务详情"
-      subtitle="请核对逝者信息与服务项目，确认无误后进入缴费确认。"
-    >
-      <template #right>
-        <StepTrail :steps="['身份识别', '查询业务', '核对缴费']" :current="1" />
-      </template>
-    </PageHead>
-
     <template v-if="state === 'success' && detail">
       <section class="summary">
         <div class="summary-group">
@@ -211,7 +200,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
 }
 
 .summary {

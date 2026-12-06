@@ -1,16 +1,15 @@
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
-import { installMock } from '@/mock'
 import { useCartStore } from '@/stores/cart'
 import { usePaymentStore } from '@/stores/payment'
 import { useSessionStore } from '@/stores/session'
 import { applyTenant, resolveTenant } from '@/tenant'
 import App from './App.vue'
 import router from './router'
+import '@/mock' // 模块副作用：在 http 实例创建前替换 axios adapter
 import 'virtual:uno.css'
 import '@/styles/base.scss'
 
-installMock()
 applyTenant(resolveTenant())
 
 const pinia = createPinia()

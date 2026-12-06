@@ -3,7 +3,6 @@ import type { ScheduleBoard } from '@/services/types'
 import dayjs from 'dayjs'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import ScheduleBoardView from '@/components/ScheduleBoard.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { apiErrorMessage, scheduleApi } from '@/services/api'
@@ -13,7 +12,6 @@ import TButton from '@/ui/TButton.vue'
 definePage({
   meta: {
     title: '礼厅排班',
-    kicker: '信息公开 / 今日排班',
     back: 'both',
     parent: '/',
   },
@@ -64,27 +62,24 @@ onMounted(() => {
 
 <template>
   <div class="schedule-page">
-    <PageHead
-      kicker="信息公开 / 今日排班"
-      title="礼厅排班"
-      :subtitle="enabled ? '查看告别厅、守灵间当日时段的占用情况，具体仪式安排以业务受理单为准。' : '该馆暂未开放厅堂档期数据。'"
-    >
-      <template #right>
-        <div v-if="enabled" class="date-switch">
-          <button
-            v-for="opt in DATE_OPTIONS"
-            :key="opt.id"
-            type="button"
-            class="date-btn"
-            :class="{ 'is-active': date === opt.id }"
-            @click="pickDate(opt.id)"
-          >
-            <b>{{ opt.label }}</b>
-            <em class="tnum">{{ opt.sub }}</em>
-          </button>
-        </div>
-      </template>
-    </PageHead>
+    <div class="lead-row">
+      <p class="lead-note">
+        {{ enabled ? '告别厅、守灵间当日时段占用情况，具体仪式安排以业务受理单为准。' : '该馆暂未开放厅堂档期数据。' }}
+      </p>
+      <div v-if="enabled" class="date-switch">
+        <button
+          v-for="opt in DATE_OPTIONS"
+          :key="opt.id"
+          type="button"
+          class="date-btn"
+          :class="{ 'is-active': date === opt.id }"
+          @click="pickDate(opt.id)"
+        >
+          <b>{{ opt.label }}</b>
+          <em class="tnum">{{ opt.sub }}</em>
+        </button>
+      </div>
+    </div>
 
     <section v-if="!enabled" class="is-off panel">
       <StateBlock
@@ -168,7 +163,23 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
+}
+
+.lead-row {
+  display: flex;
+  flex: none;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.lead-note {
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--t-muted);
 }
 
 @include sched.date-switch;

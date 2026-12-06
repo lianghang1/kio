@@ -2,7 +2,6 @@
 import type { Product } from '@/services/types'
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import ProductArt from '@/components/ProductArt.vue'
 import QtyStepper from '@/components/QtyStepper.vue'
 import StateBlock from '@/components/StateBlock.vue'
@@ -18,9 +17,10 @@ defineOptions({ name: 'MallPage' })
 definePage({
   meta: {
     title: '商品服务',
-    kicker: '02 / 商品服务',
     back: 'home',
     parent: '/',
+    /** 页面自带结算条，不显示全局页脚 */
+    hideFooter: true,
   },
 })
 
@@ -113,18 +113,14 @@ onActivated(async () => {
 <template>
   <div class="mall-page">
     <div class="mall-top">
-      <PageHead
-        kicker="02 / 商品服务"
-        title="商品与服务"
-        subtitle="现场选购，选好后统一结算；无需登录，也不需要身份核验。"
-        compact
-      >
-        <template #right>
-          <span class="top-hint">
-            共 <strong class="tnum">{{ gridProducts.length }}</strong> 件商品
-          </span>
-        </template>
-      </PageHead>
+      <div class="mall-lead">
+        <p class="mall-note">
+          现场选购，选好后统一结算；无需登录，也不需要身份核验。
+        </p>
+        <span class="top-hint">
+          共 <strong class="tnum">{{ gridProducts.length }}</strong> 件商品
+        </span>
+      </div>
 
       <div class="search-bar" :class="{ 'is-open': searchOpen }" @click="openSearch">
         <span class="i-lucide:search search-icon text-[24px]" />
@@ -292,7 +288,21 @@ onActivated(async () => {
 
 .mall-top {
   flex: none;
-  padding: 22px 40px 14px;
+  padding: 26px 40px 14px;
+}
+
+.mall-lead {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.mall-note {
+  min-width: 0;
+  font-size: 17px;
+  color: var(--t-muted);
 }
 
 .top-hint {

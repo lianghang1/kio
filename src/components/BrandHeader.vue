@@ -4,15 +4,19 @@ import dayjs from 'dayjs'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BrandMark from '@/components/BrandMark.vue'
+import IdleRing from '@/components/IdleRing.vue'
 import { useClock } from '@/composables/useClock'
 import { useDemoConsole } from '@/composables/useDemoConsole'
 import { useExitHome } from '@/composables/useExitHome'
+import { usePageTitle } from '@/composables/usePageTitle'
+import { useTerminalStore } from '@/stores/terminal'
 import { tenant } from '@/tenant'
 
 const route = useRoute()
 const router = useRouter()
 const { exitHome } = useExitHome()
 const demoConsole = useDemoConsole()
+const terminal = useTerminalStore()
 
 const now = useClock()
 const timeText = computed(() => dayjs(now.value).format('HH:mm'))
@@ -29,8 +33,18 @@ const dateText = computed(() => `${dayjs(now.value).format('M月D日')} ${WEEKDA
 
 const isHome = computed(() => route.path === '/')
 const meta = computed<RouteMeta>(() => route.meta)
+const pageTitle = usePageTitle()
+/** 动态标题优先（信息子页按路由参数切换），否则取路由 meta */
+const title = computed(() => pageTitle.value || (meta.value.title as string | undefined) || '')
 const showBack = computed(() => meta.value.back === 'up' || meta.value.back === 'both')
 const showHome = computed(() => meta.value.back === 'home' || meta.value.back === 'both')
+
+/** 流程步骤：由页面 meta 提供，导航栏统一渲染 */
+const steps = computed(() => meta.value.steps as string[] | undefined)
+const stepCurrent = computed(() => (meta.value.step as number | undefined) ?? 0)
+
+/** 支付等需要全屏专注的场景：隐藏无操作倒计时环 */
+const showIdle = computed(() => !isHome.value && !terminal.suspended && !meta.value.hideIdle)
 
 function goBack() {
   const parent = meta.value.parent
@@ -48,31 +62,18 @@ function goHome() {
 </script>
 
 <template>
-  <header class="brand-header">
-    <div class="brand">
-      <BrandMark :size="50" />
-      <div class="brand-text">
-        <div class="brand-name">
-          {{ tenant.name }}
-        </div>
-        <div class="brand-sub">
-          智慧综合自助服务终端
-          <span class="brand-sep">·</span>
-          {{ tenant.terminalNo }}
+  <header class="navbar">
+    <!-- 首页：品牌 + 时钟；子页：返回 + 首页 + 页面标题 + 流程步骤 -->
+    <template v-if="isHome">
+      <div class="brand">
+        <BrandMark :size="56" />
+        <div class="brand-text">
+          <b>{{ tenant.name }}</b>
+          <span>智慧综合自助服务终端 · {{ tenant.terminalNo }}</span>
         </div>
       </div>
-    </div>
 
-    <div class="header-right">
-      <span class="env-chip">
-        <span class="env-dot" />
-        {{ isHome ? '演示环境 · 模拟数据' : '模拟数据' }}
-      </span>
-
-      <span v-if="isHome" class="link-chip">
-        <span class="pulse-dot" />
-        设备在线
-      </span>
+      <span class="spacer" />
 
       <div class="clock">
         <span class="clock-date">{{ dateText }}</span>
@@ -82,60 +83,62 @@ function goHome() {
       <button class="demo-btn" type="button" aria-label="演示控制台" @click="demoConsole.show()">
         <span class="i-lucide:sliders-horizontal text-[20px]" />
       </button>
+    </template>
 
-      <button v-if="showBack" class="nav-btn" type="button" @click="goBack">
-        <span class="i-lucide:arrow-left text-[22px]" />
+    <template v-else>
+      <button v-if="showBack" class="nbtn" type="button" @click="goBack">
+        <span class="i-lucide:arrow-left text-[20px]" />
         返回
       </button>
-      <button v-if="showHome" class="nav-btn is-primary" type="button" @click="goHome">
-        <span class="i-lucide:house text-[22px]" />
-        返回首页
+      <button v-if="showHome" class="nbtn" type="button" @click="goHome">
+        <span class="i-lucide:house text-[20px]" />
+        首页
       </button>
-    </div>
+
+      <span class="title">{{ title }}</span>
+
+      <ol v-if="steps" class="steps">
+        <li
+          v-for="(label, index) in steps"
+          :key="label"
+          :class="{ 'is-done': index < stepCurrent, 'is-current': index === stepCurrent }"
+        >
+          <span class="dot">
+            <span v-if="index < stepCurrent" class="i-lucide:check text-[13px]" />
+            <template v-else>{{ index + 1 }}</template>
+          </span>
+          {{ label }}
+        </li>
+      </ol>
+
+      <span class="spacer" />
+
+      <button class="demo-btn" type="button" aria-label="演示控制台" @click="demoConsole.show()">
+        <span class="i-lucide:sliders-horizontal text-[20px]" />
+      </button>
+
+      <IdleRing
+        v-if="showIdle"
+        :remaining="terminal.remaining"
+        :total="terminal.idleSeconds"
+        :warn-at="terminal.warnSeconds"
+      />
+    </template>
   </header>
 </template>
 
 <style scoped lang="scss">
-.brand-header {
+.navbar {
   position: relative;
   z-index: 20;
   display: flex;
+  flex: none;
+  gap: 14px;
   align-items: center;
-  justify-content: space-between;
-  height: 108px;
-  padding: 0 40px;
-  background: color-mix(in srgb, var(--t-surface) 86%, transparent);
-  backdrop-filter: blur(22px) saturate(160%);
+  height: 96px;
+  padding: 0 32px;
+  background: #fff;
   border-bottom: 1px solid var(--t-line);
-
-  /* 顶部光带：品牌色到冷光青，带柔光扩散 */
-  &::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 2px;
-    content: '';
-    background: linear-gradient(
-      90deg,
-      var(--t-brand) 0%,
-      color-mix(in srgb, var(--t-cyan) 78%, #fff) 34%,
-      var(--t-brand) 62%,
-      transparent 100%
-    );
-    box-shadow: 0 0 20px color-mix(in srgb, var(--t-cyan) 38%, transparent);
-  }
-
-  /* 底部极细分隔光，制造玻璃厚度 */
-  &::after {
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    height: 1px;
-    content: '';
-    background: linear-gradient(90deg, transparent, var(--t-hairline) 18%, var(--t-hairline) 82%, transparent);
-  }
 }
 
 .brand {
@@ -146,97 +149,109 @@ function goHome() {
 }
 
 .brand-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  b {
+    display: block;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--t-ink);
+  }
+
+  span {
+    display: block;
+    margin-top: 1px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--t-muted);
+    white-space: nowrap;
+  }
 }
 
-.brand-name {
-  font-size: 31px;
+.nbtn {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 60px;
+  padding: 0 18px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--t-ink-2);
+  background: #f1f4fa;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+
+  &:active {
+    background: var(--t-line-soft);
+  }
+}
+
+.title {
+  margin-left: 6px;
+  font-size: 26px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.06em;
+  white-space: nowrap;
   color: var(--t-ink);
 }
 
-.brand-sub {
+/* 压缩步骤条：小圆点 + 文字，完成态实心 */
+.steps {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  font-family: var(--font-num);
-  font-size: 17px;
-  line-height: 1.3;
-  letter-spacing: 0.04em;
-  color: var(--t-muted);
-  white-space: nowrap;
-}
-
-.brand-sep {
-  opacity: 0.6;
-}
-
-.header-right {
-  display: flex;
-  flex: none;
   gap: 14px;
   align-items: center;
-}
-
-.env-chip {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  height: 34px;
-  padding: 0 12px;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-  color: var(--t-muted);
+  margin-left: 14px;
+  padding-left: 18px;
+  border-left: 1px solid var(--t-line);
   white-space: nowrap;
-  background: color-mix(in srgb, var(--t-warn) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--t-warn) 26%, var(--t-line));
-  border-radius: 999px;
-}
 
-/* 在线状态：呼吸光点 + 等宽标签 */
-.link-chip {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px 0 12px;
-  font-family: var(--font-num);
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  color: var(--t-ink-2);
-  white-space: nowrap;
-  background: color-mix(in srgb, var(--t-success) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--t-success) 22%, var(--t-line));
-  border-radius: 999px;
+  li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 15px;
+    color: var(--t-muted);
+  }
 
-  .pulse-dot {
-    width: 7px;
-    height: 7px;
+  .dot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--t-line);
+    border-radius: 50%;
+  }
+
+  .is-done {
+    color: var(--t-brand);
+
+    .dot {
+      color: #fff;
+      background: var(--t-brand);
+      border-color: var(--t-brand);
+    }
+  }
+
+  .is-current {
+    font-weight: 600;
+    color: var(--t-ink);
+
+    .dot {
+      color: var(--t-brand);
+      background: var(--t-brand-soft);
+      border-color: var(--t-brand);
+    }
   }
 }
 
-.env-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--t-warn);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-warn) 18%, transparent);
-  animation: env-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes env-pulse {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-
-  50% {
-    opacity: 1;
-  }
+.spacer {
+  flex: 1;
 }
 
 .clock {
@@ -244,21 +259,18 @@ function goHome() {
   flex: none;
   flex-direction: column;
   align-items: flex-end;
-  min-width: 86px;
-  padding-right: 2px;
+  padding-right: 6px;
   line-height: 1.15;
 }
 
 .clock-date {
-  font-family: var(--font-num);
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   color: var(--t-muted);
 }
 
 .clock-time {
-  font-family: var(--font-num);
-  font-size: 29px;
+  font-size: 30px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--t-ink);
@@ -266,59 +278,19 @@ function goHome() {
 
 .demo-btn {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin-left: 2px;
+  margin-left: 4px;
   color: var(--t-muted);
-  background: color-mix(in srgb, var(--t-surface) 70%, transparent);
   border: 1px dashed var(--t-line);
   border-radius: 50%;
-  transition: color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:active {
     color: var(--t-brand);
     border-color: var(--t-brand);
-  }
-}
-
-.nav-btn {
-  display: inline-flex;
-  flex: none;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  height: 58px;
-  padding: 0 15px;
-  font-size: 21px;
-  white-space: nowrap;
-  color: var(--t-ink-2);
-  background: linear-gradient(180deg, #fff 0%, var(--t-surface-2) 100%);
-  border: 1px solid var(--t-line);
-  border-radius: var(--t-radius);
-  box-shadow:
-    inset 0 1px 0 var(--t-hairline),
-    0 2px 6px -3px rgba(9, 26, 42, 0.2);
-  transition: background 0.15s ease, border-color 0.15s ease;
-
-  &:active {
-    background: var(--t-surface-2);
-    border-color: color-mix(in srgb, var(--t-brand) 30%, var(--t-line));
-  }
-
-  &.is-primary {
-    color: #fff;
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--t-brand) 78%, #fff) 0%, var(--t-brand-deep) 62%);
-    border-color: color-mix(in srgb, var(--t-cyan) 26%, var(--t-brand-deep));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 8px 20px -10px color-mix(in srgb, var(--t-brand) 70%, transparent);
-  }
-
-  &.is-primary:active {
-    background: color-mix(in srgb, var(--t-brand-deep) 88%, #000);
   }
 }
 </style>

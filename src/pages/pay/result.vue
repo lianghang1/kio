@@ -10,9 +10,9 @@ import { dateTime, money } from '@/utils/format'
 definePage({
   meta: {
     title: '支付结果',
-    kicker: '06 / 支付结果',
     back: 'none',
     requiresOrder: true,
+    hideIdle: true,
   },
 })
 

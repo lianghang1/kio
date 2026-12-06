@@ -4,11 +4,11 @@ import { useIntervalFn } from '@vueuse/core'
 import QRCode from 'qrcode'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import { useClock } from '@/composables/useClock'
 import { demo } from '@/mock/demo'
 import { usePaymentStore } from '@/stores/payment'
 import { useTerminalStore } from '@/stores/terminal'
+import { tenant } from '@/tenant'
 import { feedback } from '@/ui/feedback'
 import TButton from '@/ui/TButton.vue'
 import { money } from '@/utils/format'
@@ -16,9 +16,10 @@ import { money } from '@/utils/format'
 definePage({
   meta: {
     title: '扫码支付',
-    kicker: '05 / 统一支付',
     back: 'none',
     requiresOrder: true,
+    /** 支付专注态：不显示无操作倒计时环（支付倒计时接管） */
+    hideIdle: true,
   },
 })
 
@@ -65,6 +66,26 @@ const phase = computed(() => payment.phase)
 const expired = computed(() => phase.value === 'expired')
 const failed = computed(() => phase.value === 'failed')
 const waiting = computed(() => phase.value === 'waiting')
+const settled = computed(() => expired.value || failed.value)
+
+const statusText = computed(() => {
+  if (confirming.value)
+    return '支付状态确认中'
+  if (failed.value)
+    return '支付未完成'
+  if (expired.value)
+    return '支付已超时'
+  if (phase.value === 'paid')
+    return '支付成功'
+  return '等待扫码支付'
+})
+
+/** 状态带右侧的大倒计时环 */
+const RING_RADIUS = 88
+const RING_CIRCUM = 2 * Math.PI * RING_RADIUS
+const ringRatio = computed(() => Math.min(1, Math.max(0, remain.value / timeoutSeconds.value)))
+const ringDash = computed(() => `${(RING_CIRCUM * ringRatio.value).toFixed(1)} ${RING_CIRCUM.toFixed(1)}`)
+const ringUrgent = computed(() => remain.value <= 30)
 
 async function renderQr(payload: string) {
   qrDataUrl.value = await QRCode.toDataURL(payload, {
@@ -155,146 +176,197 @@ onUnmounted(() => {
 
 <template>
   <div class="pay-page">
-    <PageHead
-      kicker="05 / 统一支付"
-      title="扫码支付"
-      :subtitle="isBusiness ? '业务缴费与商城订单共用本支付页，请使用手机扫码完成支付。' : '请使用手机扫码完成商城订单支付。'"
-      compact
-    />
-
-    <section v-if="order" class="pay-card" :class="{ 'is-settled': expired || failed }">
-      <header class="card-head">
-        <span class="status-chip" :class="{ 'is-warn': expired, 'is-danger': failed, 'is-ok': phase === 'paid' }">
-          <span class="status-dot" />
-          {{ confirming ? '支付状态确认中' : failed ? '支付未完成' : expired ? '支付已超时' : phase === 'paid' ? '支付成功' : '等待扫码支付' }}
-        </span>
-        <span class="head-type">{{ isBusiness ? '业务缴费' : '商城订单' }}</span>
-      </header>
-
-      <div class="amount-row">
-        <span class="currency">¥</span>
-        <span class="amount tnum">{{ money(order.amount) }}</span>
-      </div>
-
-      <div v-if="!expired && !failed" class="qr-zone">
-        <div class="qr-frame">
-          <img v-if="qrDataUrl" :src="qrDataUrl" alt="支付二维码" class="qr-img">
-          <span class="corner tl" /><span class="corner tr" /><span class="corner bl" /><span class="corner br" />
-        </div>
-        <div class="channel-row">
-          <span class="channel-icon" :class="`is-${channelIcon}`">
-            <svg v-if="channelIcon === 'wechat'" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-              <path d="M13.2 5.4c4.9 0 8.8 3.2 8.8 7.2 0 .5-.1 1.1-.2 1.6-.4-.1-.8-.1-1.2-.1-4.6 0-8.3 3-8.3 6.9 0 .4 0 .7.1 1.1-.6.1-1.2.2-1.8.2-.9 0-1.8-.1-2.6-.4l-2.9 1.6.8-2.6c-1.9-1.4-3-3.4-3-5.7 0-4 3.8-7.2 8.6-7.2Z" fill="#3FB65C" />
-              <path d="M22.2 15.5c3.9 0 7.1 2.5 7.1 5.7 0 1.8-.9 3.4-2.4 4.5l.7 2.1-2.4-1.3c-.8.3-1.6.5-2.5.5-3.9 0-7.1-2.5-7.1-5.7s3.2-5.8 6.6-5.8Z" fill="#3FB65C" />
-              <circle cx="10.8" cy="11.2" r="1.2" fill="#fff" /><circle cx="16.2" cy="11.2" r="1.2" fill="#fff" />
-              <circle cx="19.8" cy="20.4" r="1" fill="#fff" /><circle cx="24.4" cy="20.4" r="1" fill="#fff" />
-            </svg>
-            <svg v-else viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-              <rect x="2" y="2" width="28" height="28" rx="7" fill="#1677FF" />
-              <path d="M17.9 8.5h-4.2v2.7h4.1v1.9h-4.1v2.4h4.3v2H11V8.5h6.9v2Z" fill="#fff" />
-            </svg>
+    <template v-if="order">
+      <!-- 深色状态带：支付状态 + 金额锚点 + 订单信息 -->
+      <section class="status-band" :class="{ 'is-settled': settled }">
+        <div class="band-main">
+          <span class="status-chip" :class="{ 'is-ok': phase === 'paid', 'is-danger': settled }">
+            <span class="status-dot" />
+            {{ statusText }}
           </span>
-          <span class="channel-name">{{ channelLabel }}</span>
-        </div>
-      </div>
-
-      <div v-else class="settled-zone">
-        <span class="settled-icon" :class="{ 'is-danger': failed }">
-          <span :class="failed ? 'i-lucide:circle-x' : 'i-lucide:clock-alert'" class="text-[40px]" />
-        </span>
-        <h2 class="settled-title">
-          {{ failed ? '支付未完成' : '支付超时' }}
-        </h2>
-        <p class="settled-desc">
-          {{ failed
-            ? (payment.message || '支付渠道返回失败，请更换支付方式后重试。')
-            : '已向支付渠道确认为未支付，订单已关闭。如已完成扣款，请到服务台核实。' }}
-        </p>
-      </div>
-
-      <dl class="pay-meta">
-        <div class="meta-row">
-          <dt>{{ isBusiness ? '业务单号' : '商城订单号' }}</dt>
-          <dd class="tnum">
-            {{ isBusiness ? order.business?.businessNo : order.orderNo }}
-          </dd>
-        </div>
-        <div class="meta-row">
-          <dt>支付订单号</dt>
-          <dd class="tnum">
-            {{ order.orderNo }}
-          </dd>
-        </div>
-        <div v-if="isBusiness" class="meta-row">
-          <dt>逝者 / 办理人</dt>
-          <dd>{{ order.business?.deceasedName }} / {{ order.business?.applicant }}</dd>
-        </div>
-      </dl>
-
-      <ol v-if="!expired && !failed" class="guide">
-        <li>
-          <span class="guide-no tnum">01</span>
-          <span class="guide-copy">打开{{ channelLabel }}「扫一扫」</span>
-        </li>
-        <li>
-          <span class="guide-no tnum">02</span>
-          <span class="guide-copy">核对金额后确认支付</span>
-        </li>
-        <li>
-          <span class="guide-no tnum">03</span>
-          <span class="guide-copy">支付成功后自动跳转</span>
-        </li>
-      </ol>
-
-      <ol v-if="!expired && !failed" class="track">
-        <li class="is-done">
-          <span class="track-dot" />
-          生成订单
-        </li>
-        <li class="is-active">
-          <span class="track-dot" />
-          等待扫码
-        </li>
-        <li>
-          <span class="track-dot" />
-          支付结果
-        </li>
-      </ol>
-
-      <p v-if="!expired && !failed" class="safe-note">
-        <span class="i-lucide:shield-check text-[18px]" />
-        支付由{{ channelLabel }}提供，不保存账户信息
-      </p>
-
-      <div v-if="!expired && !failed" class="pay-hint">
-        <span class="hint-line">
-          <span class="i-lucide:scan-qr-code text-[20px]" />
-          请用{{ channelLabel }}扫码完成支付
-        </span>
-        <span class="hint-count">
-          支付剩余 <strong class="tnum">{{ countdown }}</strong>
-        </span>
-      </div>
-
-      <div class="card-actions">
-        <TButton v-if="expired || failed" variant="ghost" size="lg" block @click="retry">
-          重新支付
-        </TButton>
-        <template v-else>
-          <TButton variant="ghost" size="lg" class="cancel-btn" @click="cancelPay">
-            取消支付
-          </TButton>
-          <span class="waiting-tip">
-            <span class="waiting-dot" />
-            正在等待支付结果
+          <div class="amount-row">
+            <span class="currency">¥</span>
+            <span class="amount tnum">{{ money(order.amount) }}</span>
+          </div>
+          <span class="band-type">
+            <span class="channel-icon">
+              <svg v-if="channelIcon === 'wechat'" viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+                <path d="M13.2 5.4c4.9 0 8.8 3.2 8.8 7.2 0 .5-.1 1.1-.2 1.6-.4-.1-.8-.1-1.2-.1-4.6 0-8.3 3-8.3 6.9 0 .4 0 .7.1 1.1-.6.1-1.2.2-1.8.2-.9 0-1.8-.1-2.6-.4l-2.9 1.6.8-2.6c-1.9-1.4-3-3.4-3-5.7 0-4 3.8-7.2 8.6-7.2Z" fill="#fff" />
+                <path d="M22.2 15.5c3.9 0 7.1 2.5 7.1 5.7 0 1.8-.9 3.4-2.4 4.5l.7 2.1-2.4-1.3c-.8.3-1.6.5-2.5.5-3.9 0-7.1-2.5-7.1-5.7s3.2-5.8 6.6-5.8Z" fill="#fff" />
+              </svg>
+              <svg v-else viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" rx="7" fill="#1677FF" />
+                <path d="M17.9 8.5h-4.2v2.7h4.1v1.9h-4.1v2.4h4.3v2H11V8.5h6.9v2Z" fill="#fff" />
+              </svg>
+            </span>
+            {{ isBusiness ? '业务缴费' : '商城订单' }} · {{ channelLabel }}
           </span>
-        </template>
-      </div>
+        </div>
+
+        <div class="band-meta">
+          <div class="meta-item">
+            <span>{{ isBusiness ? '业务单号' : '商城订单号' }}</span>
+            <b class="tnum">{{ isBusiness ? order.business?.businessNo : order.orderNo }}</b>
+          </div>
+          <div class="meta-item">
+            <span>支付订单号</span>
+            <b class="tnum">{{ order.orderNo }}</b>
+          </div>
+          <div v-if="isBusiness" class="meta-item">
+            <span>逝者 / 办理人</span>
+            <b>{{ order.business?.deceasedName }} / {{ order.business?.applicant }}</b>
+          </div>
+          <div v-else class="meta-item">
+            <span>订单内容</span>
+            <b>{{ order.subject }}</b>
+          </div>
+        </div>
+
+        <div v-if="!settled" class="band-ring" :class="{ 'is-urgent': ringUrgent }">
+          <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" :r="RING_RADIUS" class="ring-track" stroke-width="10" fill="none" />
+            <circle
+              cx="100" cy="100" :r="RING_RADIUS"
+              class="ring-bar" stroke-width="10" fill="none" stroke-linecap="round"
+              :stroke-dasharray="ringDash"
+            />
+          </svg>
+          <span class="ring-copy">
+            <b class="tnum">{{ countdown }}</b>
+            <i>支付剩余</i>
+          </span>
+        </div>
+      </section>
+
+      <!-- 主体两栏：左二维码 / 右引导 -->
+      <section class="pay-body">
+        <div class="pay-left">
+          <template v-if="!settled">
+            <div class="qr-stage">
+              <div class="qr-frame">
+                <img v-if="qrDataUrl" :src="qrDataUrl" alt="支付二维码" class="qr-img">
+                <span class="corner tl" /><span class="corner tr" /><span class="corner bl" /><span class="corner br" />
+              </div>
+              <p class="scan-tip">
+                请打开{{ channelLabel }}「扫一扫」，对准上方二维码
+              </p>
+            </div>
+
+            <ol class="track">
+              <li class="is-done">
+                <span class="track-dot" />
+                生成订单
+              </li>
+              <li class="is-active">
+                <span class="track-dot" />
+                等待扫码
+              </li>
+              <li>
+                <span class="track-dot" />
+                支付结果
+              </li>
+            </ol>
+
+            <div class="pay-summary">
+              <div class="sum-row">
+                <span>收费渠道</span>
+                <b>{{ tenant.name }}</b>
+              </div>
+              <div class="sum-row">
+                <span>支付方式</span>
+                <b>{{ channelLabel }}</b>
+              </div>
+              <div class="sum-row">
+                <span>支付成功后</span>
+                <b>可在终端打印付款凭证</b>
+              </div>
+            </div>
+          </template>
+
+          <div v-else class="settled-zone">
+            <span class="settled-icon">
+              <span :class="failed ? 'i-lucide:circle-x' : 'i-lucide:clock-alert'" class="text-[40px]" />
+            </span>
+            <h2>{{ failed ? '支付未完成' : '支付超时' }}</h2>
+            <p>{{ failed ? (payment.message || '支付渠道返回失败。') : '订单已关闭，未产生扣款。' }}</p>
+          </div>
+        </div>
+
+        <div class="pay-right">
+          <template v-if="!settled">
+            <ol class="guide">
+              <li>
+                <span class="guide-no tnum">01</span>
+                <span class="guide-copy">打开{{ channelLabel }}「扫一扫」</span>
+                <span class="guide-sub">对准终端屏幕上的二维码</span>
+              </li>
+              <li>
+                <span class="guide-no tnum">02</span>
+                <span class="guide-copy">核对金额后确认支付</span>
+                <span class="guide-sub">支付金额与上方显示一致</span>
+              </li>
+              <li>
+                <span class="guide-no tnum">03</span>
+                <span class="guide-copy">支付成功后自动跳转</span>
+                <span class="guide-sub">无需其他操作，页面自动更新</span>
+              </li>
+            </ol>
+
+            <div class="tips">
+              <h3>温馨提示</h3>
+              <ul>
+                <li>请勿重复支付；如已扣款但页面未更新，请稍候片刻。</li>
+                <li>支付超时后订单自动关闭，可重新发起支付。</li>
+                <li>支付成功后可在终端打印付款凭证。</li>
+              </ul>
+            </div>
+
+            <div class="swap">
+              <div class="swap-head">
+                <div class="swap-copy">
+                  <b>需要换一种支付方式？</b>
+                  <span>取消当前订单后返回，可重新选择支付方式</span>
+                </div>
+                <TButton variant="ghost" size="lg" class="cancel-btn" @click="cancelPay">
+                  取消支付
+                </TButton>
+              </div>
+              <span class="waiting-tip">
+                <span class="waiting-dot" />
+                正在等待支付结果，无需其他操作
+              </span>
+            </div>
+          </template>
+
+          <div v-else class="settled-copy">
+            <div class="tips">
+              <h3>{{ failed ? '可能的原因' : '已确认未支付' }}</h3>
+              <ul>
+                <li v-if="failed">
+                  支付渠道返回失败，常见原因包括银行卡限额、账户风控等。
+                </li>
+                <li v-else>
+                  已向支付渠道确认，本次订单未完成支付，不产生扣款。
+                </li>
+                <li>如已完成扣款但本页显示未支付，请携带手机支付记录到服务台核实。</li>
+              </ul>
+            </div>
+            <div class="settled-actions">
+              <TButton size="lg" class="retry-btn" @click="retry">
+                重新支付
+              </TButton>
+              <TButton variant="ghost" size="lg" @click="cancelPay">
+                返回
+              </TButton>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <p class="demo-note">
         演示订单 · 二维码由订单号与金额实时生成，扫码不会产生真实扣款
       </p>
-    </section>
+    </template>
 
     <div v-if="confirming" class="confirm-mask">
       <div class="confirm-box">
@@ -307,94 +379,92 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/panel.scss' as *;
-
 .pay-page {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
 }
 
-.pay-card {
-  display: grid;
-  flex: 1;
-  grid-template-areas:
-    'head   amount'
-    'qr     meta'
-    'qr     guide'
-    'qr     track'
-    'qr     note'
-    'hint   actions';
-  grid-template-columns: 516px minmax(0, 1fr);
-  grid-template-rows: auto auto auto 1fr auto auto;
-  gap: 14px 44px;
-  min-height: 0;
-  padding: 26px 40px 24px;
-  @include panel;
-}
-
-.card-head {
+/* ---------- 深色状态带 ---------- */
+.status-band {
   display: flex;
-  grid-area: head;
+  flex: none;
+  gap: 40px;
   align-items: center;
-  justify-content: space-between;
+  padding: 30px 36px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--t-band) 0%, var(--t-brand-deep) 70%);
+  border-radius: var(--t-radius);
+
+  &.is-settled {
+    background: linear-gradient(120deg, #3d2b2b, #241715);
+  }
+}
+
+.band-main {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .status-chip {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 16px;
   font-size: 17px;
-  color: var(--t-brand);
-  background: var(--t-brand-soft);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 
-  &.is-warn {
-    color: var(--t-warn);
-    background: color-mix(in srgb, var(--t-warn) 12%, transparent);
+  &.is-ok {
+    background: rgba(110, 231, 183, 0.24);
   }
 
   &.is-danger {
-    color: var(--t-danger);
-    background: var(--t-danger-soft);
-  }
-
-  &.is-ok {
-    color: var(--t-success);
-    background: var(--t-success-soft);
+    background: rgba(255, 140, 130, 0.26);
   }
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
-  background: currentColor;
+  width: 8px;
+  height: 8px;
+  background: #6ee7b7;
   border-radius: 50%;
   animation: blink 1.6s ease-in-out infinite;
 }
 
-.head-type {
-  font-size: 16px;
-  letter-spacing: 0.14em;
-  color: var(--t-muted);
+.is-danger .status-dot {
+  background: #ff9c8a;
+  animation: none;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .amount-row {
   display: flex;
-  grid-area: amount;
   gap: 6px;
   align-items: flex-start;
-  justify-self: end;
 }
 
 .currency {
   margin-top: 14px;
   font-size: 30px;
   font-weight: 500;
-  color: var(--t-muted);
+  color: rgba(255, 255, 255, 0.66);
 }
 
 .amount {
@@ -402,16 +472,144 @@ onUnmounted(() => {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
-  color: var(--t-ink);
 }
 
-.qr-zone {
+.band-type {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.channel-icon {
   display: flex;
-  grid-area: qr;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+}
+
+/* 状态带右侧大倒计时环 */
+.band-ring {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+
+  svg {
+    display: block;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    stroke: rgba(255, 255, 255, 0.18);
+  }
+
+  .ring-bar {
+    stroke: #6ee7b7;
+    transition: stroke-dasharray 0.9s linear;
+  }
+
+  .ring-copy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+
+    b {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    i {
+      font-size: 14px;
+      font-style: normal;
+      color: rgba(255, 255, 255, 0.62);
+    }
+  }
+
+  &.is-urgent {
+    .ring-bar {
+      stroke: #fbbf24;
+    }
+
+    .ring-copy b {
+      color: #fbbf24;
+    }
+  }
+}
+
+.band-meta {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 16px 28px;
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  span {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  b {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 主体两栏 ---------- */
+.pay-body {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+  align-items: stretch;
+  padding-top: 20px;
+  min-height: 0;
+}
+
+/* 左列：整列一张白卡，二维码居中，进度与摘要贴底，留白收在卡内 */
+.pay-left {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 560px;
+  padding: 24px 24px 20px;
+  background: var(--t-surface);
+  border-radius: var(--t-radius);
+  box-shadow: var(--shadow-panel);
+}
+
+.qr-stage {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  align-self: center;
-  justify-self: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 0;
 }
 
 .qr-frame {
@@ -419,28 +617,28 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 492px;
-  height: 492px;
+  width: 512px;
+  height: 512px;
   padding: 10px;
   background: #fff;
   border: 1px solid var(--t-line);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .qr-img {
-  width: 464px;
-  height: 464px;
+  width: 484px;
+  height: 484px;
 }
 
-/* 扫描线：沿二维码上下往复，提示"正在读取" */
+/* 扫描线：沿二维码上下往复，提示“正在读取” */
 .qr-frame::after {
   position: absolute;
   right: 10px;
   left: 10px;
   height: 3px;
   content: '';
-  background: linear-gradient(90deg, transparent, var(--t-cyan) 22%, #fff 50%, var(--t-cyan) 78%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--t-cyan) 70%, transparent);
+  background: linear-gradient(90deg, transparent, var(--t-brand) 22%, #fff 50%, var(--t-brand) 78%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--t-brand) 60%, transparent);
   animation: qr-scan 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
@@ -466,303 +664,310 @@ onUnmounted(() => {
 
 .corner {
   position: absolute;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--t-brand);
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--t-brand);
 }
 
 .corner.tl {
-  top: -1px;
-  left: -1px;
+  top: -3px;
+  left: -3px;
   border-right: 0;
   border-bottom: 0;
-  border-radius: 4px 0 0;
+  border-radius: 6px 0 0;
 }
 
 .corner.tr {
-  top: -1px;
-  right: -1px;
+  top: -3px;
+  right: -3px;
   border-bottom: 0;
   border-left: 0;
-  border-radius: 0 4px 0 0;
+  border-radius: 0 6px 0 0;
 }
 
 .corner.bl {
-  bottom: -1px;
-  left: -1px;
+  bottom: -3px;
+  left: -3px;
   border-top: 0;
   border-right: 0;
-  border-radius: 0 0 0 4px;
+  border-radius: 0 0 0 6px;
 }
 
 .corner.br {
-  right: -1px;
-  bottom: -1px;
+  right: -3px;
+  bottom: -3px;
   border-top: 0;
   border-left: 0;
-  border-radius: 0 0 4px;
+  border-radius: 0 0 6px;
 }
 
-.channel-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 14px;
+.scan-tip {
+  font-size: 18px;
+  color: var(--t-ink-2);
 }
 
-.channel-icon {
+/* 进度轨道：贴左列底部 */
+.track {
   display: flex;
+  flex: none;
+  gap: 12px;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: var(--t-surface-2);
-  border-radius: 6px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--t-line);
+  white-space: nowrap;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 16px;
+    color: var(--t-muted);
+  }
+
+  .track-dot {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--t-line);
+    border-radius: 50%;
+  }
+
+  .is-done {
+    color: var(--t-brand);
+
+    .track-dot {
+      background: var(--t-brand);
+      border-color: var(--t-brand);
+    }
+  }
+
+  .is-active {
+    font-weight: 600;
+    color: var(--t-ink);
+
+    .track-dot {
+      border-color: var(--t-brand);
+      box-shadow: 0 0 0 4px var(--t-brand-soft);
+    }
+  }
 }
 
-.channel-name {
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--t-ink);
+/* 收款摘要卡：贴左列底部 */
+.pay-summary {
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 4px;
 }
 
-.settled-zone {
+.sum-row {
   display: flex;
-  grid-area: qr;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 16px;
+
+  & + & {
+    border-top: 1px solid var(--t-line-soft);
+  }
+
+  span {
+    color: var(--t-muted);
+  }
+
+  b {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--t-ink);
+  }
+
+  .is-warn {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--t-warn);
+  }
+}
+
+.settled-zone {  display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  align-self: center;
   justify-content: center;
-  padding: 26px 0;
-  text-align: center;
+  width: 100%;
+
+  h2 {
+    margin-top: 20px;
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--t-ink);
+  }
+
+  p {
+    margin-top: 10px;
+    font-size: 19px;
+    color: var(--t-muted);
+  }
 }
 
 .settled-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
-  height: 88px;
-  color: var(--t-warn);
-  background: color-mix(in srgb, var(--t-warn) 12%, transparent);
+  width: 104px;
+  height: 104px;
+  color: var(--t-danger);
+  background: var(--t-danger-soft);
   border-radius: 50%;
-
-  &.is-danger {
-    color: var(--t-danger);
-    background: var(--t-danger-soft);
-  }
 }
 
-.settled-title {
-  margin-top: 18px;
-  font-size: 34px;
-  font-weight: 600;
-  color: var(--t-ink);
-}
-
-.settled-desc {
-  max-width: 560px;
-  margin-top: 10px;
-  font-size: 20px;
-  line-height: 1.6;
-  color: var(--t-muted);
-}
-
-.pay-meta {
-  display: grid;
-  grid-area: meta;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  align-self: start;
-  padding: 4px 0 0;
-  margin: 0;
-}
-
-.meta-row {
+/* ---------- 右列 ---------- */
+.pay-right {
   display: flex;
-  gap: 10px;
-  align-items: baseline;
-  justify-content: space-between;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
-
-  dt {
-    flex: none;
-    font-size: 16px;
-    color: var(--t-muted);
-  }
-
-  dd {
-    margin: 0;
-    overflow: hidden;
-    font-size: 18px;
-    color: var(--t-ink-2);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
 .guide {
-  display: flex;
-  grid-area: guide;
-  flex-direction: column;
-  gap: 14px;
-  align-self: start;
-  padding: 18px 0 0;
-  margin: 0;
-  list-style: none;
+  padding: 6px 0 14px;
+  background: var(--t-surface);
+  border-radius: var(--t-radius);
+  box-shadow: var(--shadow-panel);
 
   li {
+    position: relative;
     display: flex;
-    gap: 14px;
-    align-items: baseline;
-  }
-}
+    flex-direction: column;
+    padding: 20px 28px 20px 100px;
 
-.guide-no {
-  flex: none;
-  width: 34px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--t-gold);
-}
-
-.guide-copy {
-  font-size: 19px;
-  line-height: 1.5;
-  color: var(--t-ink-2);
-}
-
-.track {
-  display: flex;
-  grid-area: track;
-  gap: 0;
-  align-self: end;
-  align-items: center;
-  padding: 26px 0 0;
-  margin: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex: 1;
-    gap: 8px;
-    align-items: center;
-    font-size: 14px;
-    color: var(--t-muted);
-    white-space: nowrap;
-
-    &:not(:last-child)::after {
-      flex: 1;
-      height: 1px;
-      margin: 0 10px;
+    & + li::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 64px;
+      width: 1px;
       content: '';
       background: var(--t-line);
     }
   }
 
-  .track-dot {
-    flex: none;
-    width: 9px;
-    height: 9px;
-    background: var(--t-surface);
-    border: 1.5px solid var(--t-line);
+  .guide-no {
+    position: absolute;
+    top: 20px;
+    left: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--t-brand);
+    background: var(--t-brand-soft);
     border-radius: 50%;
   }
 
-  .is-done {
-    color: var(--t-ink-2);
-
-    .track-dot {
-      background: var(--t-success);
-      border-color: var(--t-success);
-    }
-
-    &::after {
-      background: color-mix(in srgb, var(--t-success) 45%, var(--t-line));
-    }
+  .guide-copy {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--t-ink);
   }
 
-  .is-active {
-    font-weight: 500;
-    color: var(--t-brand);
+  .guide-sub {
+    margin-top: 3px;
+    font-size: 15px;
+    color: var(--t-muted);
+  }
+}
 
-    .track-dot {
-      background: var(--t-cyan);
-      border-color: var(--t-cyan);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-cyan) 18%, transparent);
-      animation: device-blink 2.2s ease-in-out infinite;
+.tips {
+  padding: 24px 28px 22px;
+  background: var(--t-surface);
+  border-radius: var(--t-radius);
+  box-shadow: var(--shadow-panel);
+
+  h3 {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--t-ink);
+  }
+
+  ul {
+    margin-top: 12px;
+
+    li {
+      position: relative;
+      padding: 6px 0 6px 20px;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--t-ink-2);
+
+      &::before {
+        position: absolute;
+        top: 16px;
+        left: 2px;
+        width: 7px;
+        height: 7px;
+        content: '';
+        background: color-mix(in srgb, var(--t-brand) 46%, transparent);
+        border-radius: 50%;
+      }
     }
   }
 }
 
-.safe-note {
+/* 换支付方式卡：贴右列底部 */
+.swap {
   display: flex;
-  grid-area: note;
-  gap: 8px;
-  align-self: end;
-  align-items: center;
-  padding: 12px 14px;
-  font-size: 15px;
-  color: var(--t-muted);
-  background: var(--t-surface-2);
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 18px 24px;
+  background: var(--t-brand-soft);
   border-radius: var(--t-radius);
 }
 
-.pay-hint {
+.swap-head {
   display: flex;
-  grid-area: hint;
-  gap: 10px 18px;
+  gap: 18px;
   align-items: center;
-  align-self: end;
   justify-content: space-between;
-  min-width: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--t-line);
 }
 
-.hint-line {
+.swap-copy {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 17px;
-  color: var(--t-muted);
-}
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 
-.hint-count {
-  font-size: 17px;
-  color: var(--t-muted);
+  b {
+    font-size: 19px;
+    white-space: nowrap;
+    color: var(--t-ink);
+  }
 
-  strong {
-    margin-left: 4px;
-    font-size: 22px;
-    color: var(--t-warn);
+  span {
+    font-size: 14px;
+    color: var(--t-muted);
   }
 }
 
-.card-actions {
-  display: flex;
-  grid-area: actions;
-  gap: 16px;
-  align-items: center;
-  align-self: end;
-  justify-self: stretch;
-  padding-top: 14px;
-  border-top: 1px solid var(--t-line);
-}
-
 .cancel-btn {
-  flex: 1;
+  flex: none;
+  min-width: 160px;
 }
 
 .waiting-tip {
-  display: flex;
-  flex: 1;
-  white-space: nowrap;
+  display: inline-flex;
+  flex: none;
   gap: 8px;
   align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  color: var(--t-muted);
+  font-size: 15px;
+  color: var(--t-ink-2);
+  white-space: nowrap;
 }
 
 .waiting-dot {
@@ -770,56 +975,72 @@ onUnmounted(() => {
   height: 8px;
   background: var(--t-brand);
   border-radius: 50%;
-  animation: blink 1.4s ease-in-out infinite;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.settled-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+
+  .settled-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: auto;
+
+    .retry-btn {
+      flex: 1;
+    }
+  }
 }
 
 .demo-note {
-  margin-top: 12px;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  color: color-mix(in srgb, var(--t-muted) 75%, transparent);
+  flex: none;
+  padding-top: 16px;
+  font-size: 14px;
+  color: var(--t-muted);
+  text-align: center;
 }
 
+/* ---------- 确认遮罩 ---------- */
 .confirm-mask {
   position: absolute;
   inset: 0;
-  z-index: 60;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 20, 30, 0.35);
-  backdrop-filter: blur(2px);
+  background: rgba(9, 24, 40, 0.45);
 }
 
 .confirm-box {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   align-items: center;
-  width: 460px;
-  padding: 34px;
-  background: var(--t-surface);
-  border-radius: 10px;
+  padding: 40px 56px;
+  background: #fff;
+  border-radius: var(--t-radius);
   box-shadow: var(--shadow-float);
 
   p {
-    margin-top: 18px;
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 22px;
+    font-weight: 600;
     color: var(--t-ink);
   }
 
-  span:last-child {
-    margin-top: 6px;
-    font-size: 18px;
+  span {
+    font-size: 16px;
     color: var(--t-muted);
   }
 }
 
 .confirm-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--t-brand);
-  border-top-color: transparent;
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--t-brand-soft);
+  border-top-color: var(--t-brand);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
 }
@@ -827,17 +1048,6 @@ onUnmounted(() => {
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-
-  50% {
-    opacity: 1;
   }
 }
 </style>

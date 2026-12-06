@@ -4,8 +4,6 @@ import type { DocType } from '@/services/types'
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
-import StepTrail from '@/components/StepTrail.vue'
 import VirtualKeyboard from '@/components/VirtualKeyboard.vue'
 import { simState } from '@/composables/useIdentitySim'
 import { demo } from '@/mock/demo'
@@ -17,7 +15,6 @@ import TButton from '@/ui/TButton.vue'
 definePage({
   meta: {
     title: '身份识别',
-    kicker: '01 / 身份核验',
     back: 'both',
     parent: '/',
   },
@@ -34,9 +31,6 @@ const session = useSessionStore()
 const target = computed(() => (route.query.target === 'invoice'
   ? 'invoice'
   : 'business'))
-const steps = computed(() => (target.value === 'invoice'
-  ? ['身份识别', '查询发票', '查看或打印']
-  : ['身份识别', '查询业务', '核对缴费']))
 
 const docType = ref<DocType>('idcard')
 const raw = ref('')
@@ -262,15 +256,10 @@ onUnmounted(() => {
 
 <template>
   <div class="verify-page">
-    <PageHead
-      kicker="01 / 身份核验"
-      title="身份识别"
-      subtitle="核验仅用于查询本人的关联业务，无需登录。"
-    >
-      <template #right>
-        <StepTrail :steps="steps" :current="0" />
-      </template>
-    </PageHead>
+    <p class="privacy-note">
+      <span class="i-lucide:shield-check text-[18px]" />
+      核验仅用于查询本人的关联业务，无需登录，信息不做留存。
+    </p>
 
     <section class="devices">
       <article class="device" :data-state="card.state">
@@ -431,7 +420,16 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 22px;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
+}
+
+.privacy-note {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  font-size: 17px;
+  color: var(--t-muted);
 }
 
 .devices {

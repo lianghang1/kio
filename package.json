@@ -15,7 +15,7 @@
     "@fun-design/utils": "^2.0.0",
     "@vueuse/core": "^15.1.0",
     "alova": "^3.5.5",
-    "axios": "^1.22.0",
+    "axios": "1.20.0",
     "dayjs": "^1.11.23",
     "defu": "^6.1.7",
     "nanoid": "^6.0.2",
@@ -41,5 +41,10 @@
     "unplugin-vue-components": "^32.1.0",
     "vite": "^8.4.1",
     "vue-tsc": "^3.4.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "axios": "1.20.0"
+    }
   }
 }

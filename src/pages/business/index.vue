@@ -2,9 +2,7 @@
 import type { BusinessSummary } from '@/services/types'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import StepTrail from '@/components/StepTrail.vue'
 import { apiErrorMessage, businessApi } from '@/services/api'
 import { useSessionStore } from '@/stores/session'
 import TButton from '@/ui/TButton.vue'
@@ -12,12 +10,13 @@ import { timeOnly } from '@/utils/format'
 
 definePage({
   meta: {
-    title: '业务查询',
-    kicker: '02 / 业务查询',
+    title: '选择待办理业务',
     back: 'both',
     requiresIdentity: true,
     identityTarget: 'business',
     parent: '/',
+    steps: ['身份识别', '查询业务', '核对缴费'],
+    step: 1,
   },
 })
 
@@ -69,18 +68,6 @@ onMounted(load)
 
 <template>
   <div class="list-page">
-    <PageHead
-      kicker="02 / 业务查询"
-      title="选择待办理业务"
-      :subtitle="state === 'success'
-        ? '请选择本次要办理的业务，系统将展示完整费用明细。'
-        : '正在查询该证件名下的关联业务…'"
-    >
-      <template #right>
-        <StepTrail :steps="['身份识别', '查询业务', '核对缴费']" :current="1" />
-      </template>
-    </PageHead>
-
     <section class="id-strip">
       <span class="id-chip">
         <span class="i-lucide:badge-check text-[18px]" />
@@ -197,7 +184,7 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 30px 40px 34px;
+  padding: 28px 40px 32px;
 }
 
 .id-strip {

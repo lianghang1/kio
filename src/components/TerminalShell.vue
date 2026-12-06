@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useEventListener, useIntervalFn, useWindowSize } from '@vueuse/core'
 import { computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import BrandHeader from '@/components/BrandHeader.vue'
 import DemoConsole from '@/components/DemoConsole.vue'
+import Footbar from '@/components/Footbar.vue'
 import IdleDialog from '@/components/IdleDialog.vue'
 import { useCartStore } from '@/stores/cart'
 import { usePaymentStore } from '@/stores/payment'
@@ -16,6 +17,7 @@ const DESIGN_WIDTH = 1080
 const DESIGN_HEIGHT = 1920
 
 const router = useRouter()
+const route = useRoute()
 const terminal = useTerminalStore()
 const session = useSessionStore()
 const cart = useCartStore()
@@ -56,16 +58,15 @@ watch(
 <template>
   <div class="viewport">
     <div class="stage" :style="stageStyle">
-      <div class="stage-glow" aria-hidden="true" />
-      <div class="stage-grid" aria-hidden="true" />
-      <div class="stage-vignette" aria-hidden="true" />
-
       <BrandHeader />
 
-      <main class="stage-body">
+      <main class="stage-body" :class="{ 'no-footer': route.meta.hideFooter }">
         <slot />
         <div v-if="feedbackState.loadingCount > 0" class="loading-bar" />
       </main>
+
+      <!-- 带自身结算条的页面（商城/选购清单）不重复显示全局页脚 -->
+      <Footbar v-if="!route.meta.hideFooter" />
 
       <TToastHost />
       <DemoConsole />
@@ -102,8 +103,14 @@ watch(
 
 .stage-body {
   position: relative;
-  height: 1812px;
+  /* 1920 - 导航栏 96 - 页脚 112 */
+  height: 1712px;
   overflow: hidden;
+
+  /* 页面自带结算条时收回页脚空间 */
+  &.no-footer {
+    height: 1812px;
+  }
 }
 
 .loading-bar {

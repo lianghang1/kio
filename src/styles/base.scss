@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    终端设计基线：1080 × 1920 固定画布，全部尺寸按此坐标系书写
-   视觉基调：冷光仪器感 —— 冷白画布 + 精密网格 + 微光描边
+   视觉基调：医院自助机式浅底 —— 浅冷灰画布 + 白卡片 + 深色分区带
+   布局三法则：分区承担空间 / 卡片自然高度 / 信息配平
    --------------------------------------------------------------- */
 
 /* 自托管几何无衬线：仅承载拉丁与数字，中文由系统字体回落 */
@@ -23,34 +24,38 @@
 }
 
 :root {
-  /* 主题变量默认值（靛蓝），运行时由 tenant/applyTheme 覆写 */
-  --t-brand: #12466e;
-  --t-brand-deep: #0a1c2e;
-  --t-brand-soft: #e5eef8;
-  --t-accent: #17756b;
-  --t-accent-soft: #e2f2ee;
-  --t-mall: #17756b;
-  --t-gold: #b08d4f;
-  /* 冷光青：仅用于光效、刻度、扫描线等装饰，不承载文字 */
-  --t-cyan: #34c6e8;
-  --t-cyan-soft: #d9f4fb;
-  --t-ink: #0f1e2c;
-  --t-ink-2: #37505f;
-  --t-muted: #6b7f90;
-  --t-line: #c8d8e7;
-  --t-line-soft: #e4edf6;
+  /* 主题变量默认值（V4 靛蓝），运行时由 tenant/applyTheme 覆写 */
+  --t-brand: #2447e6;
+  --t-brand-deep: #16297e;
+  --t-brand-soft: #e7edfd;
+  --t-accent: #0e9484;
+  --t-accent-soft: #e2f4f0;
+  --t-mall: #0e7c8c;
+  --t-gold: #d97706;
+  /* 浅靛蓝：仅用于装饰光效，不承载文字 */
+  --t-cyan: #7d9bff;
+  --t-cyan-soft: #e3e9ff;
+  --t-ink: #17223a;
+  --t-ink-2: #4d5560;
+  --t-muted: #8b94a5;
+  --t-line: #e3e8f2;
+  --t-line-soft: #eef1f7;
   --t-surface: #ffffff;
-  --t-surface-2: #f3f7fb;
-  --t-canvas: #e0e9f3;
-  --t-danger: #a63a32;
-  --t-danger-soft: #f8eae8;
-  --t-success: #1c7a5e;
-  --t-success-soft: #e5f2ee;
-  --t-warn: #b4762a;
-  --t-radius: 10px;
-  --t-radius-key: 6px;
+  --t-surface-2: #f7f9fc;
+  --t-canvas: #f2f5f9;
+  --t-danger: #d92d20;
+  --t-danger-soft: #fdecea;
+  --t-success: #0e9484;
+  --t-success-soft: #e2f4f0;
+  --t-warn: #d97706;
+  --t-radius: 16px;
+  --t-radius-key: 12px;
 
-  /* 精密网格与光晕，供背景层与局部装饰复用 */
+  /* 深色分区带（状态带 / 页脚） */
+  --t-band: #16297e;
+  --t-band-ink: #17223a;
+  --t-footer: #121c40;
+
   --t-grid: rgba(16, 62, 98, 0.075);
   --t-grid-strong: rgba(16, 62, 98, 0.1);
   --t-hairline: rgba(255, 255, 255, 0.92);
@@ -60,12 +65,10 @@
   --stage-w: 1080px;
   --stage-h: 1920px;
 
-  --shadow-panel:
-    0 1px 2px rgba(9, 26, 42, 0.06),
-    0 20px 40px -24px rgba(9, 26, 42, 0.55);
+  --shadow-panel: 0 2px 10px rgba(23, 34, 58, 0.05);
   --shadow-lift:
-    0 2px 5px rgba(9, 26, 42, 0.06),
-    0 30px 64px -30px rgba(9, 26, 42, 0.46);
+    0 2px 10px rgba(23, 34, 58, 0.05),
+    0 14px 34px -18px rgba(23, 34, 58, 0.28);
   --shadow-float: 0 18px 48px rgba(9, 24, 40, 0.16);
   --shadow-stage: 0 40px 140px rgba(0, 0, 0, 0.6);
 
@@ -186,96 +189,12 @@ num,
 }
 
 /* ---------------------------------------------------------------
-   全站背景层：网格 + 冷光斑 + 暗角 + 细噪点
-   由 stage 伪元素承载，页面内容在其上方
+   通用卡片：V4 白卡 —— 浅冷灰画布上的信息载体，高度一律由内容决定
    --------------------------------------------------------------- */
-.stage-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--t-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--t-grid) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(140% 96% at 50% 4%, #000 34%, rgba(0, 0, 0, 0.6) 72%, transparent 100%);
-}
-
-.stage-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(760px 420px at 12% -6%, color-mix(in srgb, var(--t-cyan) 16%, transparent) 0%, transparent 68%),
-    radial-gradient(900px 520px at 92% -12%, color-mix(in srgb, var(--t-brand) 14%, transparent) 0%, transparent 70%),
-    radial-gradient(1100px 620px at 50% 108%, color-mix(in srgb, var(--t-brand) 10%, transparent) 0%, transparent 72%);
-}
-
-.stage-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(128% 96% at 50% 46%, transparent 58%, rgba(9, 26, 42, 0.07) 100%);
-}
-
-/* ---------------------------------------------------------------
-   仪器面板：给卡片加角标与微光描边（纯装饰，不影响布局）
-   --------------------------------------------------------------- */
-.corner-mark {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-  border-top: 2px solid color-mix(in srgb, var(--t-brand) 32%, transparent);
-  border-left: 2px solid color-mix(in srgb, var(--t-brand) 32%, transparent);
-  border-top-left-radius: var(--t-radius);
-}
-
-.corner-mark.is-light {
-  border-color: color-mix(in srgb, var(--t-cyan) 62%, transparent);
-}
-
-/* 扫描光带：用于强调主要操作区域 */
-.scan-beam {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--t-cyan) 55%, transparent) 22%,
-    color-mix(in srgb, var(--t-cyan) 85%, #fff) 50%,
-    color-mix(in srgb, var(--t-cyan) 55%, transparent) 78%,
-    transparent 100%
-  );
-  opacity: 0.55;
-  animation: scan-sweep 7.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes scan-sweep {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-
-  8% {
-    opacity: 0.6;
-  }
-
-  52% {
-    opacity: 0.28;
-  }
-
-  62%,
-  100% {
-    transform: translateY(740px);
-    opacity: 0;
-  }
+.panel-card {
+  background: var(--t-surface);
+  border-radius: var(--t-radius);
+  box-shadow: var(--shadow-panel);
 }
 
 /* 呼吸光点：在线 / 就绪状态 */

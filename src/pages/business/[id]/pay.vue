@@ -5,10 +5,8 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FeeTable from '@/components/FeeTable.vue'
-import PageHead from '@/components/PageHead.vue'
 import SettleBar from '@/components/SettleBar.vue'
 import StateBlock from '@/components/StateBlock.vue'
-import StepTrail from '@/components/StepTrail.vue'
 import { apiErrorMessage, businessApi } from '@/services/api'
 import { usePaymentStore } from '@/stores/payment'
 import { useSessionStore } from '@/stores/session'
@@ -21,11 +19,12 @@ import { routeParam } from '@/utils/route'
 definePage({
   meta: {
     title: '缴费信息确认',
-    kicker: '04 / 缴费确认',
     back: 'both',
     requiresIdentity: true,
     identityTarget: 'business',
     parent: '/business',
+    steps: ['身份识别', '查询业务', '核对缴费'],
+    step: 2,
   },
 })
 
@@ -93,17 +92,6 @@ onMounted(() => {
 
 <template>
   <div class="checkout-page">
-    <PageHead
-      kicker="04 / 缴费确认"
-      title="缴费信息确认"
-      subtitle="明细较多时仅中部滚动，请逐项核对减免与支付方式后再确认。"
-      compact
-    >
-      <template #right>
-        <StepTrail :steps="['身份识别', '查询业务', '核对缴费']" :current="2" />
-      </template>
-    </PageHead>
-
     <template v-if="state === 'success' && detail">
       <!-- 顶部固定：业务与逝者摘要 -->
       <section class="summary-bar">
@@ -215,7 +203,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 22px 40px 26px;
+  padding: 28px 40px 32px;
 }
 
 /* ---------- 顶部摘要 ---------- */

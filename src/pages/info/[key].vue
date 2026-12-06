@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
+import { setPageTitle } from '@/composables/usePageTitle'
 import { staffApi } from '@/services/api'
 import { tenant } from '@/tenant'
 import { feedback } from '@/ui/feedback'
@@ -11,7 +11,6 @@ import { routeParam } from '@/utils/route'
 definePage({
   meta: {
     title: '服务信息',
-    kicker: '信息查询',
     back: 'both',
     parent: '/',
   },
@@ -102,6 +101,11 @@ const called = ref(false)
 
 const config = computed(() => PAGES[routeParam(route, 'key')])
 
+/* 导航栏标题跟随信息子页切换（收费公示 / 办事指南 / 单位介绍 …） */
+watch(config, (value) => {
+  setPageTitle(value?.title ?? '')
+}, { immediate: true })
+
 async function callStaff() {
   if (calling.value || called.value)
     return
@@ -122,11 +126,9 @@ async function callStaff() {
 
 <template>
   <div v-if="config" class="info-page">
-    <PageHead
-      :kicker="config.kicker"
-      :title="config.title"
-      :subtitle="config.subtitle"
-    />
+    <p class="info-note">
+      {{ config.subtitle }}
+    </p>
 
     <section class="info-card">
       <div class="info-head">
@@ -200,7 +202,13 @@ async function callStaff() {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 34px 40px 40px;
+  padding: 28px 40px 32px;
+}
+
+.info-note {
+  flex: none;
+  font-size: 17px;
+  color: var(--t-muted);
 }
 
 .info-card {

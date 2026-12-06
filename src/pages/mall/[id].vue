@@ -2,7 +2,6 @@
 import type { Product } from '@/services/types'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import ProductArt from '@/components/ProductArt.vue'
 import QtyStepper from '@/components/QtyStepper.vue'
 import StateBlock from '@/components/StateBlock.vue'
@@ -16,7 +15,6 @@ import { routeParam } from '@/utils/route'
 definePage({
   meta: {
     title: '商品详情',
-    kicker: '03 / 商品服务',
     back: 'both',
     parent: '/mall',
   },
@@ -85,19 +83,15 @@ onMounted(load)
 
 <template>
   <div class="detail-page">
-    <PageHead
-      kicker="03 / 商品服务"
-      title="商品详情"
-      subtitle="查看商品信息后可加入选购清单；不加购也可以直接返回商城继续浏览。"
-      compact
-    >
-      <template #right>
-        <button type="button" class="back-mall" @click="router.push('/mall')">
-          <span class="i-lucide:arrow-left text-[18px]" />
-          返回商城
-        </button>
-      </template>
-    </PageHead>
+    <div class="detail-lead">
+      <p class="lead-note">
+        查看商品信息后可加入选购清单；不加购也可以直接返回商城继续浏览。
+      </p>
+      <button type="button" class="back-mall" @click="router.push('/mall')">
+        <span class="i-lucide:arrow-left text-[18px]" />
+        返回商城
+      </button>
+    </div>
 
     <div v-if="state === 'success' && product" class="detail-body">
       <section class="gallery">
@@ -215,7 +209,22 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 22px 40px 30px;
+  padding: 26px 40px 30px;
+}
+
+.detail-lead {
+  display: flex;
+  flex: none;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.lead-note {
+  min-width: 0;
+  font-size: 17px;
+  color: var(--t-muted);
 }
 
 .back-mall {

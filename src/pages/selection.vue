@@ -3,7 +3,6 @@ import type { PayChannel } from '@/tenant/types'
 import { AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle, AlertDialogTrigger } from 'reka-ui'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import PageHead from '@/components/PageHead.vue'
 import ProductArt from '@/components/ProductArt.vue'
 import QtyStepper from '@/components/QtyStepper.vue'
 import SettleBar from '@/components/SettleBar.vue'
@@ -18,9 +17,10 @@ import { money } from '@/utils/format'
 definePage({
   meta: {
     title: '选购清单',
-    kicker: '04 / 选购清单',
     back: 'both',
     parent: '/mall',
+    /** 页面自带结算条，不显示全局页脚 */
+    hideFooter: true,
   },
 })
 
@@ -67,42 +67,38 @@ async function confirmPay() {
 
 <template>
   <div class="selection-page">
-    <PageHead
-      kicker="04 / 选购清单"
-      title="选购清单"
-      subtitle="购物车与订单确认合并在本页，确认商品与数量后选择支付方式。"
-      compact
-    >
-      <template #right>
-        <div class="head-actions">
-          <span class="head-count tnum">{{ cart.lineCount }} 类 / {{ cart.count }} 件</span>
-          <AlertDialogRoot v-if="!cart.isEmpty">
-            <AlertDialogTrigger class="clear-btn">
-              清空全部
-            </AlertDialogTrigger>
-            <AlertDialogPortal>
-              <AlertDialogOverlay class="alert-overlay" />
-              <AlertDialogContent class="alert-panel" @pointerdown.stop>
-                <AlertDialogTitle class="alert-title">
-                  清空选购清单？
-                </AlertDialogTitle>
-                <AlertDialogDescription class="alert-desc">
-                  将移除当前清单中的 {{ cart.lineCount }} 类 {{ cart.count }} 件商品，此操作不可撤销。
-                </AlertDialogDescription>
-                <div class="alert-actions">
-                  <AlertDialogCancel class="alert-btn is-ghost">
-                    取消
-                  </AlertDialogCancel>
-                  <AlertDialogAction class="alert-btn is-danger" @click="cart.clear()">
-                    确认清空
-                  </AlertDialogAction>
-                </div>
-              </AlertDialogContent>
-            </AlertDialogPortal>
-          </AlertDialogRoot>
-        </div>
-      </template>
-    </PageHead>
+    <div class="lead-row">
+      <p class="lead-note">
+        确认商品与数量后选择支付方式，支付成功后凭订单号取货。
+      </p>
+      <div class="head-actions">
+        <span class="head-count tnum">{{ cart.lineCount }} 类 / {{ cart.count }} 件</span>
+        <AlertDialogRoot v-if="!cart.isEmpty">
+          <AlertDialogTrigger class="clear-btn">
+            清空全部
+          </AlertDialogTrigger>
+          <AlertDialogPortal>
+            <AlertDialogOverlay class="alert-overlay" />
+            <AlertDialogContent class="alert-panel" @pointerdown.stop>
+              <AlertDialogTitle class="alert-title">
+                清空选购清单？
+              </AlertDialogTitle>
+              <AlertDialogDescription class="alert-desc">
+                将移除当前清单中的 {{ cart.lineCount }} 类 {{ cart.count }} 件商品，此操作不可撤销。
+              </AlertDialogDescription>
+              <div class="alert-actions">
+                <AlertDialogCancel class="alert-btn is-ghost">
+                  取消
+                </AlertDialogCancel>
+                <AlertDialogAction class="alert-btn is-danger" @click="cart.clear()">
+                  确认清空
+                </AlertDialogAction>
+              </div>
+            </AlertDialogContent>
+          </AlertDialogPortal>
+        </AlertDialogRoot>
+      </div>
+    </div>
 
     <template v-if="!cart.isEmpty">
       <section class="table-panel">
@@ -189,7 +185,22 @@ async function confirmPay() {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 22px 40px 26px;
+  padding: 26px 40px 30px;
+}
+
+.lead-row {
+  display: flex;
+  flex: none;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.lead-note {
+  min-width: 0;
+  font-size: 17px;
+  color: var(--t-muted);
 }
 
 .head-actions {

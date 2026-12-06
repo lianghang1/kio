@@ -3,7 +3,6 @@ import type { Invoice } from '@/services/types'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import InvoicePaper from '@/components/InvoicePaper.vue'
-import PageHead from '@/components/PageHead.vue'
 import StateBlock from '@/components/StateBlock.vue'
 import { apiErrorMessage, invoiceApi, invoicePrintApi } from '@/services/api'
 import TButton from '@/ui/TButton.vue'
@@ -13,11 +12,12 @@ import { routeParam } from '@/utils/route'
 definePage({
   meta: {
     title: '电子发票详情',
-    kicker: '03 / 电子发票',
     back: 'both',
     requiresIdentity: true,
     identityTarget: 'invoice',
     parent: '/invoices',
+    steps: ['身份识别', '查询发票', '查看或打印'],
+    step: 2,
   },
 })
 
@@ -74,19 +74,6 @@ onMounted(load)
 
 <template>
   <div class="invoice-detail">
-    <PageHead
-      kicker="03 / 电子发票"
-      title="电子发票详情"
-      :subtitle="invoice ? `发票号码 ${invoice.no} · 按原始版式展示，打印内容与票面一致` : '正在加载发票原始版式…'"
-      compact
-    >
-      <template #right>
-        <TButton variant="ghost" @click="router.push('/invoices')">
-          返回发票列表
-        </TButton>
-      </template>
-    </PageHead>
-
     <div v-if="state === 'success' && invoice" class="detail-body">
       <section class="paper-zone scroll-area">
         <div class="paper-shadow">
